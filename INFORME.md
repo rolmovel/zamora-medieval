@@ -1,6 +1,6 @@
 # INFORME.md — Zamora medieval, trozo jugable
 
-Fecha de la verificación final: 2026-12-30. Estado: **entrega local verificada**; no se ha publicado ni subido a ningún enlace público.
+Fecha de la verificación final: 2026-12-30. Estado: **entrega local verificada y publicada en GitHub Pages** con autorización expresa del encargo.
 
 ## 1. Qué se construyó
 
@@ -42,6 +42,15 @@ No hace falta instalar nada para jugar; `node_modules` solo se usa para repetir 
 ```bash
 npm run verificar
 ```
+
+## 2bis. Publicación
+
+- Repositorio público: <https://github.com/rolmovel/zamora-medieval>
+- URL pública GitHub Pages: <https://rolmovel.github.io/zamora-medieval/>
+- Pages activado desde rama `master`, raíz `/`.
+- Último despliegue comprobado en la verificación local inicial: commit `468c05a17f62a32ea18152982655f3ac4024c99b`, estado `built` antes de añadir esta nota de publicación.
+- Comprobación pública en vivo antes de actualizar este documento: HTTP **200** y `window.ZAMORA.info().ready === true` en navegador, sin errores en `errors`.
+
 
 ## 3. Verificación en vivo realizada
 
@@ -177,7 +186,7 @@ Pendiente, sin nota porque no se ha visto:
 - Interior visitable de catedral, castillo o casas.
 - Personajes, multitudes, audio, historia y acciones con botón «Usar».
 - Optimización para GPU integrada/móvil y reducción de draw calls por lotes.
-- Publicación en enlace público. No se ha hecho ni se hará sin una orden nueva.
+- Pruebas de usuarios reales sobre la URL pública ya publicada. Cualquier cambio de dominio, privacidad o nueva versión requeriría una orden nueva.
 
 ## 8. Veredicto
 
