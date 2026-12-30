@@ -247,5 +247,21 @@ export function crearMateriales() {
   empedrado.polygonOffsetFactor = -1;
   empedrado.polygonOffsetUnits = -1;
 
-  return { piedra, silleria, teja, madera, empedrado, tierra, hierba, escamas, yeso, entramado, oscuro, vidrio, hierbaSimple, tronco, hoja, aguaSimple };
+  const calzada = empedrado.clone();
+  calzada.name = 'calzada_oscura_compactada';
+  calzada.color.set(0x69645a);
+  const acera = empedrado.clone();
+  acera.name = 'acera_tierra_clara';
+  acera.color.set(0xb7aa90);
+  const borde = silleria.clone();
+  borde.name = 'borde_piedra_calle';
+  borde.color.set(0xd8c49c);
+  for (const m of [calzada, acera, borde]) {
+    m.side = THREE.DoubleSide;
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = -1;
+    m.polygonOffsetUnits = -1;
+  }
+
+  return { piedra, silleria, teja, madera, empedrado, tierra, hierba, escamas, yeso, entramado, oscuro, vidrio, hierbaSimple, tronco, hoja, aguaSimple, calzada, acera, borde };
 }

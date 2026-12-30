@@ -390,17 +390,52 @@ function streetWidth(t) {
 }
 
 function createStreets(scene, mats, terreno, mapa) {
-  const builder = new GeometryBuilder();
+  const base = new GeometryBuilder();
+  const calzada = new GeometryBuilder();
+  const bordes = new GeometryBuilder();
   let segments = 0;
   const R = mapa.radio + 80;
+
+  function strip(builder, a, b, width, lift, uv = 2.1) {
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const len = Math.hypot(dx, dz);
+    const nx = -dz / len * width / 2, nz = dx / len * width / 2;
+    const q = [
+      [a[0] + nx, a[1] + nz], [a[0] - nx, a[1] - nz],
+      [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz]
+    ];
+    const P = q.map((p) => [p[0], terreno.height(p[0], p[1]) + lift, p[1]]);
+    builder.quad(P[0], P[1], P[2], P[3], [1, 1, 1], uv);
+  }
+
+  function offsetPoint(a, b, p, amount) {
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const len = Math.hypot(dx, dz) || 1;
+    return [p[0] - dz / len * amount, p[1] + dx / len * amount];
+  }
+
+  function addStreetSegment(a, b, width) {
+    strip(base, a, b, width + 0.9, 0.045, 2.4);
+    strip(calzada, a, b, width, 0.072, 2.1);
+    const edge = 0.22;
+    for (const side of [-1, 1]) {
+      const off = side * (width / 2 + edge * 0.38);
+      strip(bordes, offsetPoint(a, b, a, off), offsetPoint(a, b, b, off), edge, 0.091, 1.2);
+    }
+  }
+
   for (const way of mapa.calles) {
     const width = streetWidth(way.t);
-    const tint = way.t === 'pedestrian' || way.t === 'living_street' ? [1.08, 1.05, 0.96] : [0.9, 0.86, 0.78];
     const cerrada = way.p.length > 5 && Math.hypot(way.p[0][0] - way.p[way.p.length - 1][0], way.p[0][1] - way.p[way.p.length - 1][1]) < 0.15;
     if (cerrada && (way.t === 'pedestrian' || way.t === 'living_street')) {
       const plaza = cleanPolygon(way.p);
       if (plaza && Math.abs(polygonArea(plaza)) > 60 && Math.abs(polygonArea(plaza)) < 12000) {
-        triangulateHorizontal(plaza, (x, z) => terreno.height(x, z) + 0.075, tint, builder, 2.1);
+        triangulateHorizontal(plaza, (x, z) => terreno.height(x, z) + 0.072, [1, 1, 1], calzada, 2.1);
+        for (let i = 0; i < way.p.length - 1; i++) {
+          const a = way.p[i], b = way.p[i + 1];
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (len >= 0.2 && len <= 180) strip(bordes, a, b, 0.24, 0.092, 1.2);
+        }
         continue;
       }
     }
@@ -408,23 +443,27 @@ function createStreets(scene, mats, terreno, mapa) {
       const a = way.p[i], b = way.p[i + 1];
       const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
       if (Math.abs(mx) > R || Math.abs(mz) > R) continue;
-      const dx = b[0] - a[0], dz = b[1] - a[1];
-      const len = Math.hypot(dx, dz);
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (len < 0.2 || len > 180) continue;
-      const nx = -dz / len * width / 2, nz = dx / len * width / 2;
-      const q = [
-        [a[0] + nx, a[1] + nz], [a[0] - nx, a[1] - nz],
-        [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz]
-      ];
-      const P = q.map((p) => [p[0], terreno.height(p[0], p[1]) + 0.065, p[1]]);
-      builder.quad(P[0], P[1], P[2], P[3], tint, 2.1);
+      addStreetSegment(a, b, width);
       segments++;
     }
   }
-  const mesh = builder.mesh(mats.empedrado, false, true);
-  mesh.renderOrder = 1;
-  scene.add(mesh);
-  return { segments, triangles: builder.triangles };
+
+  const layers = [
+    [base, mats.acera, 0],
+    [calzada, mats.calzada, 1],
+    [bordes, mats.borde, 2]
+  ];
+  let triangles = 0;
+  for (const [builder, material, order] of layers) {
+    if (!builder.triangles) continue;
+    const mesh = builder.mesh(material, false, true);
+    mesh.renderOrder = order;
+    scene.add(mesh);
+    triangles += builder.triangles;
+  }
+  return { segments, triangles };
 }
 
 function createHouses(scene, mats, terreno, records, collision) {

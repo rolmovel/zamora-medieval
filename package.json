@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "verificar": "node tools/medir.mjs"
+    "verificar": "node tools/medir.mjs",
+    "verificar:vuelo": "node tools/verificar_vuelo_calles.mjs"
   },
   "keywords": [],
   "author": "",

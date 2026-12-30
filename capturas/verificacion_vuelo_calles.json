@@ -1,0 +1,319 @@
+{
+  "fecha": "2026-12-30T23:12:25.938Z",
+  "url": "http://127.0.0.1:8138/index.html",
+  "initial": {
+    "ready": true,
+    "errors": [],
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gx": 1,
+    "player": {
+      "x": 185,
+      "y": -19.95999984741211,
+      "z": 430,
+      "yaw": 0,
+      "pitch": 0.08,
+      "flying": false,
+      "landing": false
+    },
+    "resolution": {
+      "width": 960,
+      "height": 540
+    },
+    "stats": {
+      "casasDatos": 8151,
+      "casasRenderizadas": 8001,
+      "casasExcluidasSingulares": 93,
+      "modernasDatos": 5039,
+      "modernasRebajadas": 1824,
+      "callesDatos": 1533,
+      "callesSegmentos": 10432,
+      "murallasDatos": 1568,
+      "murallasMedievales": 11,
+      "murallaSegmentos": 540,
+      "aguaDatos": 11,
+      "singularesDatos": 47,
+      "iglesiasModeladas": [
+        "Iglesia de San Isidoro",
+        "Iglesia de San Cipriano",
+        "Iglesia de San Esteban",
+        "Iglesia de Santa María de la Horta",
+        "Iglesia de Santiago el Burgo",
+        "Iglesia de San Vicente Mártir",
+        "Iglesia de Santo Tomé",
+        "Iglesia de San Pedro y San Ildefonso",
+        "Iglesia de Santa María Magdalena",
+        "Iglesia de Santa Lucía",
+        "Iglesia de San Antolín",
+        "Iglesia y Convento del Tránsito",
+        "Iglesia de San Claudio de Olivares",
+        "Iglesia de Santiago el Viejo",
+        "Iglesia de San Juan Bautista",
+        "Iglesia de San Lázaro",
+        "Iglesia del Espíritu Santo",
+        "Iglesia de Santa María la Nueva",
+        "Ermita de Nuestra Señora de los Remedios",
+        "Iglesia de San Leonardo",
+        "Iglesia de San Torcuato",
+        "Antigua Ermita de la Vega"
+      ],
+      "verticesTerreno": 90601,
+      "triTerreno": 180000,
+      "triCasas": 216904,
+      "triCalles": 84557,
+      "triMurallas": 22428,
+      "triCatedral": 284,
+      "triCastillo": 1524,
+      "triIglesias": 1684,
+      "triPuente": 1672,
+      "ventanas": 58942,
+      "puertas": 4754,
+      "puntosAllanados": 23858,
+      "cotaCentro": 648.2364416956042,
+      "desnivelMin": -28.239999771118164,
+      "desnivelMax": 10.100000381469727,
+      "centro": [
+        41.5015,
+        -5.75
+      ],
+      "radio": 750
+    },
+    "drawCalls": 127,
+    "triangles": 1760856
+  },
+  "rutas": [
+    {
+      "nombre": "Rúa de los Francos",
+      "tipo": "living_street",
+      "puntos": 38,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Rúa de los Francos",
+      "tipo": "pedestrian",
+      "puntos": 36,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Calle del Troncoso",
+      "tipo": "pedestrian",
+      "puntos": 8,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Calle del Troncoso",
+      "tipo": "pedestrian",
+      "puntos": 3,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Calle del Troncoso",
+      "tipo": "pedestrian",
+      "puntos": 4,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Calle del Troncoso",
+      "tipo": "pedestrian",
+      "puntos": 30,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Calle del Troncoso",
+      "tipo": "pedestrian",
+      "puntos": 4,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Plaza de la Catedral",
+      "tipo": "living_street",
+      "puntos": 13,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Calle del Troncoso",
+      "tipo": "living_street",
+      "puntos": 26,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Rúa de los Francos",
+      "tipo": "pedestrian",
+      "puntos": 52,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Plaza de la Catedral",
+      "tipo": "living_street",
+      "puntos": 10,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Plaza de la Catedral",
+      "tipo": "living_street",
+      "puntos": 10,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Plaza de la Catedral",
+      "tipo": "living_street",
+      "puntos": 3,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Plaza de la Catedral",
+      "tipo": "living_street",
+      "puntos": 4,
+      "success": true,
+      "bloqueados": []
+    },
+    {
+      "nombre": "Plaza de la Catedral",
+      "tipo": "living_street",
+      "puntos": 7,
+      "success": true,
+      "bloqueados": []
+    }
+  ],
+  "vuelo": {
+    "antesVuelo": {
+      "x": -480,
+      "y": 1.0199999928474426,
+      "z": 290,
+      "yaw": -1.35,
+      "pitch": -0.18,
+      "flying": true,
+      "landing": false
+    },
+    "duranteVuelo": {
+      "x": -480,
+      "y": 51.610107656943654,
+      "z": 290,
+      "yaw": -1.35,
+      "pitch": -0.18,
+      "flying": true,
+      "landing": false
+    },
+    "ascensoM": 50.59,
+    "horizontalM": 9.77,
+    "descensoConCM": 9.94,
+    "despuesAterrizaje": {
+      "x": -469.737915433732,
+      "y": 2.1228600937260356,
+      "z": 287.6966164379492,
+      "yaw": -1.35,
+      "pitch": 0,
+      "flying": false,
+      "landing": false,
+      "blocked": false
+    },
+    "aterrizajeLibre": true
+  },
+  "medida": {
+    "avgMs": 7.33,
+    "frames": 18,
+    "warmup": 6,
+    "drawCalls": 205,
+    "triangles": 1774968,
+    "width": 960,
+    "height": 540,
+    "gx": 1
+  },
+  "capturas": {
+    "calle": "capturas/06_calle_libre_gx1.png",
+    "vuelo": "capturas/07_vuelo_catedral_puente.png",
+    "aterrizaje": "capturas/08_tras_aterrizaje.png"
+  },
+  "consoleMessages": [],
+  "finalInfo": {
+    "ready": true,
+    "errors": [],
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gx": 1,
+    "player": {
+      "x": -469.737915433732,
+      "y": 2.1228600937260356,
+      "z": 287.6966164379492,
+      "yaw": -1.35,
+      "pitch": 0,
+      "flying": false,
+      "landing": false
+    },
+    "resolution": {
+      "width": 960,
+      "height": 540
+    },
+    "stats": {
+      "casasDatos": 8151,
+      "casasRenderizadas": 8001,
+      "casasExcluidasSingulares": 93,
+      "modernasDatos": 5039,
+      "modernasRebajadas": 1824,
+      "callesDatos": 1533,
+      "callesSegmentos": 10432,
+      "murallasDatos": 1568,
+      "murallasMedievales": 11,
+      "murallaSegmentos": 540,
+      "aguaDatos": 11,
+      "singularesDatos": 47,
+      "iglesiasModeladas": [
+        "Iglesia de San Isidoro",
+        "Iglesia de San Cipriano",
+        "Iglesia de San Esteban",
+        "Iglesia de Santa María de la Horta",
+        "Iglesia de Santiago el Burgo",
+        "Iglesia de San Vicente Mártir",
+        "Iglesia de Santo Tomé",
+        "Iglesia de San Pedro y San Ildefonso",
+        "Iglesia de Santa María Magdalena",
+        "Iglesia de Santa Lucía",
+        "Iglesia de San Antolín",
+        "Iglesia y Convento del Tránsito",
+        "Iglesia de San Claudio de Olivares",
+        "Iglesia de Santiago el Viejo",
+        "Iglesia de San Juan Bautista",
+        "Iglesia de San Lázaro",
+        "Iglesia del Espíritu Santo",
+        "Iglesia de Santa María la Nueva",
+        "Ermita de Nuestra Señora de los Remedios",
+        "Iglesia de San Leonardo",
+        "Iglesia de San Torcuato",
+        "Antigua Ermita de la Vega"
+      ],
+      "verticesTerreno": 90601,
+      "triTerreno": 180000,
+      "triCasas": 216904,
+      "triCalles": 84557,
+      "triMurallas": 22428,
+      "triCatedral": 284,
+      "triCastillo": 1524,
+      "triIglesias": 1684,
+      "triPuente": 1672,
+      "ventanas": 58942,
+      "puertas": 4754,
+      "puntosAllanados": 23858,
+      "cotaCentro": 648.2364416956042,
+      "desnivelMin": -28.239999771118164,
+      "desnivelMax": 10.100000381469727,
+      "centro": [
+        41.5015,
+        -5.75
+      ],
+      "radio": 750
+    },
+    "drawCalls": 205,
+    "triangles": 1774968
+  }
+}

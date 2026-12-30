@@ -1,0 +1,893 @@
+{
+  "cuadranteM": 175,
+  "tiposDespeje": [
+    "footway",
+    "living_street",
+    "pedestrian",
+    "primary",
+    "residential",
+    "secondary",
+    "service",
+    "steps",
+    "tertiary",
+    "unclassified"
+  ],
+  "margenNormalM": 0.45,
+  "margenFootwayStepsM": 0.22,
+  "edificiosFuente": 9696,
+  "huellasInvalidasOMenores": 1518,
+  "huellasValidas": 8178,
+  "piezasResultantes": 8151,
+  "edificiosRecortados": 1701,
+  "edificiosDivididos": 23,
+  "edificiosDescartados": 35,
+  "edificiosProtegidos": 1,
+  "areaEdificadaAntesM2": 688193.49,
+  "areaEdificadaDespuesM2": 672391.96,
+  "invasionAntesM2": 15659.48,
+  "invasionResidualM2": 0.74,
+  "cuadrantes": {
+    "-875,-700": {
+      "edificios": 1,
+      "piezas": 1,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 398.87,
+      "areaDespuesM2": 398.87
+    },
+    "-875,-525": {
+      "edificios": 84,
+      "piezas": 81,
+      "recortados": 46,
+      "descartados": 3,
+      "invasionAntesM2": 230.12,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 4712.15,
+      "areaDespuesM2": 4473.06
+    },
+    "-875,-350": {
+      "edificios": 98,
+      "piezas": 98,
+      "recortados": 14,
+      "descartados": 0,
+      "invasionAntesM2": 40.5,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 3295.31,
+      "areaDespuesM2": 3254.81
+    },
+    "-875,-175": {
+      "edificios": 28,
+      "piezas": 28,
+      "recortados": 6,
+      "descartados": 0,
+      "invasionAntesM2": 1.74,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 6994.84,
+      "areaDespuesM2": 6993.11
+    },
+    "-875,175": {
+      "edificios": 2,
+      "piezas": 2,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 122.47,
+      "areaDespuesM2": 122.47
+    },
+    "-700,-875": {
+      "edificios": 5,
+      "piezas": 5,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 192.42,
+      "areaDespuesM2": 192.42
+    },
+    "-700,-700": {
+      "edificios": 1,
+      "piezas": 1,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 24.76,
+      "areaDespuesM2": 24.76
+    },
+    "-700,-525": {
+      "edificios": 50,
+      "piezas": 50,
+      "recortados": 14,
+      "descartados": 0,
+      "invasionAntesM2": 53.23,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 1955.48,
+      "areaDespuesM2": 1902.25
+    },
+    "-700,-350": {
+      "edificios": 49,
+      "piezas": 48,
+      "recortados": 11,
+      "descartados": 1,
+      "invasionAntesM2": 40.02,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 2632.29,
+      "areaDespuesM2": 2589.69
+    },
+    "-700,-175": {
+      "edificios": 78,
+      "piezas": 78,
+      "recortados": 26,
+      "descartados": 0,
+      "invasionAntesM2": 42.74,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 7507.05,
+      "areaDespuesM2": 7464.32
+    },
+    "-700,0": {
+      "edificios": 32,
+      "piezas": 32,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 1725.95,
+      "areaDespuesM2": 1725.95
+    },
+    "-700,175": {
+      "edificios": 135,
+      "piezas": 134,
+      "recortados": 68,
+      "descartados": 1,
+      "invasionAntesM2": 446.94,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 8029.0,
+      "areaDespuesM2": 7579.05
+    },
+    "-700,350": {
+      "edificios": 148,
+      "piezas": 148,
+      "recortados": 16,
+      "descartados": 0,
+      "invasionAntesM2": 54.89,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 6456.39,
+      "areaDespuesM2": 6401.51
+    },
+    "-525,-875": {
+      "edificios": 42,
+      "piezas": 42,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 2629.77,
+      "areaDespuesM2": 2629.77
+    },
+    "-525,-700": {
+      "edificios": 123,
+      "piezas": 123,
+      "recortados": 2,
+      "descartados": 0,
+      "invasionAntesM2": 0.32,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 7230.4,
+      "areaDespuesM2": 7230.08
+    },
+    "-525,-525": {
+      "edificios": 109,
+      "piezas": 109,
+      "recortados": 16,
+      "descartados": 0,
+      "invasionAntesM2": 46.78,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 6429.66,
+      "areaDespuesM2": 6382.88
+    },
+    "-525,-350": {
+      "edificios": 41,
+      "piezas": 41,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 3277.15,
+      "areaDespuesM2": 3277.15
+    },
+    "-525,-175": {
+      "edificios": 111,
+      "piezas": 111,
+      "recortados": 3,
+      "descartados": 0,
+      "invasionAntesM2": 7.07,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 13930.59,
+      "areaDespuesM2": 13923.52
+    },
+    "-525,0": {
+      "edificios": 90,
+      "piezas": 89,
+      "recortados": 15,
+      "descartados": 1,
+      "invasionAntesM2": 90.35,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 8875.9,
+      "areaDespuesM2": 8784.2
+    },
+    "-525,175": {
+      "edificios": 14,
+      "piezas": 14,
+      "recortados": 8,
+      "descartados": 0,
+      "invasionAntesM2": 44.13,
+      "invasionResidualM2": 0.74,
+      "areaAntesM2": 7547.37,
+      "areaDespuesM2": 7503.98
+    },
+    "-525,350": {
+      "edificios": 140,
+      "piezas": 140,
+      "recortados": 48,
+      "descartados": 0,
+      "invasionAntesM2": 223.17,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 7487.42,
+      "areaDespuesM2": 7246.8
+    },
+    "-525,700": {
+      "edificios": 13,
+      "piezas": 13,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 2648.2,
+      "areaDespuesM2": 2648.2
+    },
+    "-350,-875": {
+      "edificios": 79,
+      "piezas": 79,
+      "recortados": 5,
+      "descartados": 0,
+      "invasionAntesM2": 13.26,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 3969.86,
+      "areaDespuesM2": 3956.6
+    },
+    "-350,-700": {
+      "edificios": 265,
+      "piezas": 265,
+      "recortados": 31,
+      "descartados": 0,
+      "invasionAntesM2": 68.21,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 15828.28,
+      "areaDespuesM2": 15760.06
+    },
+    "-350,-525": {
+      "edificios": 214,
+      "piezas": 214,
+      "recortados": 57,
+      "descartados": 0,
+      "invasionAntesM2": 211.1,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 12676.39,
+      "areaDespuesM2": 12465.29
+    },
+    "-350,-350": {
+      "edificios": 105,
+      "piezas": 105,
+      "recortados": 2,
+      "descartados": 0,
+      "invasionAntesM2": 10.02,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 16688.46,
+      "areaDespuesM2": 16678.44
+    },
+    "-350,-175": {
+      "edificios": 101,
+      "piezas": 101,
+      "recortados": 4,
+      "descartados": 0,
+      "invasionAntesM2": 10.34,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 10178.13,
+      "areaDespuesM2": 10167.79
+    },
+    "-350,0": {
+      "edificios": 73,
+      "piezas": 72,
+      "recortados": 19,
+      "descartados": 1,
+      "invasionAntesM2": 119.54,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 8674.89,
+      "areaDespuesM2": 8551.92
+    },
+    "-350,175": {
+      "edificios": 87,
+      "piezas": 85,
+      "recortados": 32,
+      "descartados": 2,
+      "invasionAntesM2": 293.13,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 10242.84,
+      "areaDespuesM2": 9949.64
+    },
+    "-350,350": {
+      "edificios": 15,
+      "piezas": 15,
+      "recortados": 4,
+      "descartados": 0,
+      "invasionAntesM2": 11.17,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 1094.83,
+      "areaDespuesM2": 1083.66
+    },
+    "-350,525": {
+      "edificios": 1,
+      "piezas": 1,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 108.99,
+      "areaDespuesM2": 108.99
+    },
+    "-350,700": {
+      "edificios": 8,
+      "piezas": 8,
+      "recortados": 1,
+      "descartados": 0,
+      "invasionAntesM2": 30.98,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 841.22,
+      "areaDespuesM2": 810.24
+    },
+    "-175,-875": {
+      "edificios": 64,
+      "piezas": 61,
+      "recortados": 12,
+      "descartados": 3,
+      "invasionAntesM2": 56.79,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 3742.27,
+      "areaDespuesM2": 3675.03
+    },
+    "-175,-700": {
+      "edificios": 224,
+      "piezas": 224,
+      "recortados": 70,
+      "descartados": 0,
+      "invasionAntesM2": 292.67,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 14335.67,
+      "areaDespuesM2": 14043.0
+    },
+    "-175,-525": {
+      "edificios": 206,
+      "piezas": 206,
+      "recortados": 45,
+      "descartados": 0,
+      "invasionAntesM2": 228.48,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 16790.43,
+      "areaDespuesM2": 16561.95
+    },
+    "-175,-350": {
+      "edificios": 120,
+      "piezas": 120,
+      "recortados": 8,
+      "descartados": 0,
+      "invasionAntesM2": 86.26,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 14562.5,
+      "areaDespuesM2": 14476.23
+    },
+    "-175,-175": {
+      "edificios": 89,
+      "piezas": 94,
+      "recortados": 26,
+      "descartados": 0,
+      "invasionAntesM2": 656.12,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 10858.51,
+      "areaDespuesM2": 10198.69
+    },
+    "-175,0": {
+      "edificios": 148,
+      "piezas": 146,
+      "recortados": 46,
+      "descartados": 2,
+      "invasionAntesM2": 504.84,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 18504.47,
+      "areaDespuesM2": 17994.14
+    },
+    "-175,175": {
+      "edificios": 12,
+      "piezas": 12,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 1183.22,
+      "areaDespuesM2": 1183.22
+    },
+    "-175,350": {
+      "edificios": 5,
+      "piezas": 5,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 500.76,
+      "areaDespuesM2": 500.76
+    },
+    "-175,525": {
+      "edificios": 3,
+      "piezas": 3,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 690.09,
+      "areaDespuesM2": 690.09
+    },
+    "-175,700": {
+      "edificios": 4,
+      "piezas": 4,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 855.54,
+      "areaDespuesM2": 855.54
+    },
+    "0,-875": {
+      "edificios": 24,
+      "piezas": 23,
+      "recortados": 8,
+      "descartados": 1,
+      "invasionAntesM2": 55.51,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 4178.01,
+      "areaDespuesM2": 4119.03
+    },
+    "0,-700": {
+      "edificios": 182,
+      "piezas": 173,
+      "recortados": 39,
+      "descartados": 10,
+      "invasionAntesM2": 1620.67,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 15238.39,
+      "areaDespuesM2": 13609.75
+    },
+    "0,-525": {
+      "edificios": 196,
+      "piezas": 196,
+      "recortados": 34,
+      "descartados": 0,
+      "invasionAntesM2": 276.54,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 14923.44,
+      "areaDespuesM2": 14633.02
+    },
+    "0,-350": {
+      "edificios": 146,
+      "piezas": 146,
+      "recortados": 73,
+      "descartados": 0,
+      "invasionAntesM2": 500.66,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 10894.15,
+      "areaDespuesM2": 10392.52
+    },
+    "0,-175": {
+      "edificios": 163,
+      "piezas": 162,
+      "recortados": 46,
+      "descartados": 1,
+      "invasionAntesM2": 446.01,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 16615.04,
+      "areaDespuesM2": 16166.05
+    },
+    "0,0": {
+      "edificios": 145,
+      "piezas": 145,
+      "recortados": 61,
+      "descartados": 0,
+      "invasionAntesM2": 553.42,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 11056.06,
+      "areaDespuesM2": 10501.0
+    },
+    "0,350": {
+      "edificios": 38,
+      "piezas": 37,
+      "recortados": 2,
+      "descartados": 1,
+      "invasionAntesM2": 87.6,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 4726.47,
+      "areaDespuesM2": 4638.87
+    },
+    "0,525": {
+      "edificios": 1,
+      "piezas": 1,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 26.99,
+      "areaDespuesM2": 26.99
+    },
+    "175,-875": {
+      "edificios": 55,
+      "piezas": 55,
+      "recortados": 4,
+      "descartados": 0,
+      "invasionAntesM2": 15.54,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 5376.53,
+      "areaDespuesM2": 5360.99
+    },
+    "175,-700": {
+      "edificios": 217,
+      "piezas": 217,
+      "recortados": 41,
+      "descartados": 0,
+      "invasionAntesM2": 303.33,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 16852.51,
+      "areaDespuesM2": 16549.18
+    },
+    "175,-525": {
+      "edificios": 287,
+      "piezas": 285,
+      "recortados": 114,
+      "descartados": 2,
+      "invasionAntesM2": 1018.57,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 17697.58,
+      "areaDespuesM2": 16676.63
+    },
+    "175,-350": {
+      "edificios": 246,
+      "piezas": 246,
+      "recortados": 64,
+      "descartados": 0,
+      "invasionAntesM2": 581.92,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 17381.58,
+      "areaDespuesM2": 16799.66
+    },
+    "175,-175": {
+      "edificios": 235,
+      "piezas": 235,
+      "recortados": 76,
+      "descartados": 0,
+      "invasionAntesM2": 290.48,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 19464.29,
+      "areaDespuesM2": 19173.8
+    },
+    "175,0": {
+      "edificios": 165,
+      "piezas": 165,
+      "recortados": 61,
+      "descartados": 0,
+      "invasionAntesM2": 378.82,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 10187.84,
+      "areaDespuesM2": 9809.02
+    },
+    "175,175": {
+      "edificios": 1,
+      "piezas": 1,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 79.05,
+      "areaDespuesM2": 79.05
+    },
+    "175,350": {
+      "edificios": 43,
+      "piezas": 43,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 3797.83,
+      "areaDespuesM2": 3797.83
+    },
+    "175,525": {
+      "edificios": 67,
+      "piezas": 67,
+      "recortados": 10,
+      "descartados": 0,
+      "invasionAntesM2": 125.51,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 8043.22,
+      "areaDespuesM2": 7917.71
+    },
+    "175,700": {
+      "edificios": 4,
+      "piezas": 4,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 306.05,
+      "areaDespuesM2": 306.05
+    },
+    "350,-875": {
+      "edificios": 39,
+      "piezas": 39,
+      "recortados": 1,
+      "descartados": 0,
+      "invasionAntesM2": 0.42,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 5062.51,
+      "areaDespuesM2": 5062.1
+    },
+    "350,-700": {
+      "edificios": 149,
+      "piezas": 146,
+      "recortados": 16,
+      "descartados": 3,
+      "invasionAntesM2": 264.64,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 19612.65,
+      "areaDespuesM2": 19345.87
+    },
+    "350,-525": {
+      "edificios": 274,
+      "piezas": 274,
+      "recortados": 26,
+      "descartados": 0,
+      "invasionAntesM2": 179.61,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 19260.77,
+      "areaDespuesM2": 19081.15
+    },
+    "350,-350": {
+      "edificios": 272,
+      "piezas": 270,
+      "recortados": 37,
+      "descartados": 2,
+      "invasionAntesM2": 1989.17,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 20661.35,
+      "areaDespuesM2": 18653.23
+    },
+    "350,-175": {
+      "edificios": 194,
+      "piezas": 194,
+      "recortados": 59,
+      "descartados": 0,
+      "invasionAntesM2": 477.9,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 13819.57,
+      "areaDespuesM2": 13341.67
+    },
+    "350,0": {
+      "edificios": 93,
+      "piezas": 93,
+      "recortados": 36,
+      "descartados": 0,
+      "invasionAntesM2": 310.92,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 8624.61,
+      "areaDespuesM2": 8313.68
+    },
+    "350,350": {
+      "edificios": 1,
+      "piezas": 1,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 120.05,
+      "areaDespuesM2": 120.05
+    },
+    "350,525": {
+      "edificios": 11,
+      "piezas": 11,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 983.95,
+      "areaDespuesM2": 983.95
+    },
+    "350,700": {
+      "edificios": 51,
+      "piezas": 51,
+      "recortados": 8,
+      "descartados": 0,
+      "invasionAntesM2": 70.51,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 3930.95,
+      "areaDespuesM2": 3860.44
+    },
+    "525,-875": {
+      "edificios": 86,
+      "piezas": 86,
+      "recortados": 5,
+      "descartados": 0,
+      "invasionAntesM2": 15.25,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 9064.78,
+      "areaDespuesM2": 9049.53
+    },
+    "525,-700": {
+      "edificios": 230,
+      "piezas": 231,
+      "recortados": 31,
+      "descartados": 0,
+      "invasionAntesM2": 305.36,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 16819.69,
+      "areaDespuesM2": 16514.33
+    },
+    "525,-525": {
+      "edificios": 253,
+      "piezas": 253,
+      "recortados": 6,
+      "descartados": 0,
+      "invasionAntesM2": 28.46,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 19619.18,
+      "areaDespuesM2": 19590.71
+    },
+    "525,-350": {
+      "edificios": 181,
+      "piezas": 181,
+      "recortados": 19,
+      "descartados": 0,
+      "invasionAntesM2": 139.52,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 20284.62,
+      "areaDespuesM2": 20145.1
+    },
+    "525,-175": {
+      "edificios": 134,
+      "piezas": 133,
+      "recortados": 73,
+      "descartados": 1,
+      "invasionAntesM2": 801.25,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 9634.81,
+      "areaDespuesM2": 8832.0
+    },
+    "525,0": {
+      "edificios": 86,
+      "piezas": 86,
+      "recortados": 46,
+      "descartados": 0,
+      "invasionAntesM2": 397.23,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 9220.42,
+      "areaDespuesM2": 8823.19
+    },
+    "525,350": {
+      "edificios": 63,
+      "piezas": 63,
+      "recortados": 13,
+      "descartados": 0,
+      "invasionAntesM2": 86.68,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 7780.3,
+      "areaDespuesM2": 7688.51
+    },
+    "525,525": {
+      "edificios": 109,
+      "piezas": 109,
+      "recortados": 9,
+      "descartados": 0,
+      "invasionAntesM2": 31.73,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 8483.55,
+      "areaDespuesM2": 8451.82
+    },
+    "525,700": {
+      "edificios": 34,
+      "piezas": 34,
+      "recortados": 3,
+      "descartados": 0,
+      "invasionAntesM2": 77.54,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 2589.01,
+      "areaDespuesM2": 2495.35
+    },
+    "700,-875": {
+      "edificios": 43,
+      "piezas": 43,
+      "recortados": 4,
+      "descartados": 0,
+      "invasionAntesM2": 9.3,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 4154.15,
+      "areaDespuesM2": 4144.85
+    },
+    "700,-700": {
+      "edificios": 122,
+      "piezas": 122,
+      "recortados": 6,
+      "descartados": 0,
+      "invasionAntesM2": 66.84,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 9445.37,
+      "areaDespuesM2": 9378.45
+    },
+    "700,-525": {
+      "edificios": 123,
+      "piezas": 123,
+      "recortados": 8,
+      "descartados": 0,
+      "invasionAntesM2": 59.48,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 8537.99,
+      "areaDespuesM2": 8478.51
+    },
+    "700,-350": {
+      "edificios": 52,
+      "piezas": 52,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 6221.01,
+      "areaDespuesM2": 6221.01
+    },
+    "700,-175": {
+      "edificios": 25,
+      "piezas": 26,
+      "recortados": 2,
+      "descartados": 0,
+      "invasionAntesM2": 153.74,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 5125.16,
+      "areaDespuesM2": 4962.39
+    },
+    "700,350": {
+      "edificios": 52,
+      "piezas": 52,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 6674.05,
+      "areaDespuesM2": 6674.05
+    },
+    "700,525": {
+      "edificios": 65,
+      "piezas": 65,
+      "recortados": 5,
+      "descartados": 0,
+      "invasionAntesM2": 24.44,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 7991.31,
+      "areaDespuesM2": 7966.87
+    },
+    "700,700": {
+      "edificios": 4,
+      "piezas": 4,
+      "recortados": 0,
+      "descartados": 0,
+      "invasionAntesM2": 0.0,
+      "invasionResidualM2": 0.0,
+      "areaAntesM2": 1195.84,
+      "areaDespuesM2": 1195.84
+    }
+  },
+  "areaEdificadaRetiradaM2": 15801.53,
+  "porcentajeAreaEdificadaRetirada": 2.3
+}

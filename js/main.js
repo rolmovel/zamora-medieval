@@ -20,7 +20,11 @@ const GX = { v: 1 };
 const canvas = document.getElementById('juego');
 const hudObjetivo = document.getElementById('objetivo');
 const hudGX = document.getElementById('estadoGX');
+const hudVuelo = document.getElementById('estadoVuelo');
 const botonGX = document.getElementById('botonGX');
+const botonVuelo = document.getElementById('botonVuelo');
+const subirVuelo = document.getElementById('subirVuelo');
+const bajarVuelo = document.getElementById('bajarVuelo');
 const cargando = document.getElementById('cargando');
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -119,6 +123,48 @@ function actualizarGX() {
   setTimeout(() => medir(8, 4), 40);
 }
 function alternarGX() { GX.v = GX.v ? 0 : 1; actualizarGX(); }
+
+function actualizarVuelo() {
+  if (!jugador) return;
+  const aterrando = !!jugador.landing;
+  const activo = jugador.flying;
+  hudVuelo.textContent = aterrando
+    ? 'ATERRIZANDO · buscando suelo libre'
+    : activo
+      ? 'VUELO ON · WASD/flechas sigue la mirada · Espacio sube · C o Ctrl baja · Shift boost · F aterriza'
+      : 'VUELO OFF · pulsa F para volar';
+  botonVuelo.textContent = `${activo || aterrando ? 'VUELO ON' : 'VUELO OFF'} (F)`;
+  botonVuelo.classList.toggle('activo', activo || aterrando);
+}
+
+function configurarControlesVuelo() {
+  document.body.classList.toggle('tactil', jugador.esTactil());
+  botonVuelo.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    jugador.toggleFlight();
+  });
+  const hold = (el, direction) => {
+    const start = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.pointerId !== undefined && el.setPointerCapture) el.setPointerCapture(e.pointerId);
+      jugador.setVerticalTouch(direction, true);
+    };
+    const end = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      jugador.setVerticalTouch(direction, false);
+    };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  };
+  hold(subirVuelo, 'up');
+  hold(bajarVuelo, 'down');
+}
 
 function configurarPostproceso() {
   composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, { type: THREE.HalfFloatType }));
@@ -244,15 +290,18 @@ async function init() {
   configurarAgua();
   configurarPostproceso();
   jugador = new Jugador(camera, canvas, mundo.collision, terreno, mundo.bridge);
+  jugador.onFlightChange = actualizarVuelo;
   const s0 = mundo.sitios.puente_catedral;
   jugador.teleport(s0.x, s0.z, 0, 0.08);
   updateSun();
 
   botonGX.addEventListener('click', (e) => { e.stopPropagation(); alternarGX(); });
   window.addEventListener('keydown', (e) => { if (e.code === 'KeyG') alternarGX(); });
+  configurarControlesVuelo();
+  actualizarVuelo();
   actualizarGX();
 
-  hudObjetivo.textContent = 'Zamora real: cruza el Puente de Piedra hacia la catedral y el castillo · WASD/ratón · Shift corre · G alterna GX';
+  hudObjetivo.textContent = 'Zamora real: cruza el Puente de Piedra hacia la catedral y el castillo · WASD/ratón · F vuelo · G alterna GX';
   cargando.style.display = 'none';
   ready = true;
   window.ZAMORA_LOADED = true;
@@ -269,6 +318,9 @@ async function init() {
       return true;
     },
     teleport(x, z, yaw = 0, pitch = 0) { jugador.teleport(x, z, yaw, pitch); updateSun(); },
+    setView(yaw, pitch) { jugador.yaw = yaw; jugador.pitch = clamp(pitch, -1.35, 1.35); },
+    setFlight(v) { jugador.toggleFlight(v); updateSun(); },
+    toggleFlight() { jugador.toggleFlight(); updateSun(); },
     measureFrames: medir,
     info() {
       return {
@@ -276,7 +328,7 @@ async function init() {
         errors: window.__ZAMORA_ERRORS,
         gpu: gpuName(),
         gx: GX.v,
-        player: { x: jugador.pos.x, y: jugador.pos.y, z: jugador.pos.z, yaw: jugador.yaw, pitch: jugador.pitch },
+        player: { x: jugador.pos.x, y: jugador.pos.y, z: jugador.pos.z, yaw: jugador.yaw, pitch: jugador.pitch, flying: jugador.flying, landing: !!jugador.landing },
         resolution: { width: canvas.width, height: canvas.height },
         stats: mundo.stats,
         drawCalls: renderer.info.render.calls,

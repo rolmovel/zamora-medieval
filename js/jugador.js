@@ -17,13 +17,28 @@ export class Jugador {
     this.pitch = 0.06;
     this.keys = new Set();
     this.touchMove = new THREE.Vector2();
+    this.touchUp = false;
+    this.touchDown = false;
+    this.flying = false;
+    this.landing = null;
+    this.onFlightChange = null;
     this.enabled = true;
 
     window.addEventListener('keydown', (e) => {
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyC', 'ControlLeft', 'ControlRight'].includes(e.code)) e.preventDefault();
+      if (e.code === 'KeyF') {
+        e.preventDefault();
+        if (!e.repeat) this.toggleFlight();
+      }
       this.keys.add(e.code);
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    window.addEventListener('blur', () => {
+      this.keys.clear();
+      this.touchMove.set(0, 0);
+      this.touchUp = false;
+      this.touchDown = false;
+    });
 
     dom.addEventListener('click', () => {
       if (document.pointerLockElement !== dom && !this.esTactil()) dom.requestPointerLock();
@@ -40,10 +55,17 @@ export class Jugador {
 
   esTactil() { return 'ontouchstart' in window || navigator.maxTouchPoints > 0; }
 
+  setVerticalTouch(direction, active) {
+    if (direction === 'up') this.touchUp = active;
+    if (direction === 'down') this.touchDown = active;
+  }
+
   configurarTactil() {
     let moveId = null, lookId = null;
     let moveStart = null, lookLast = null;
+    const enControl = (e) => e.target && e.target.closest && e.target.closest('button');
     const onStart = (e) => {
+      if (enControl(e)) return;
       for (const t of e.changedTouches) {
         if (t.clientX < window.innerWidth * 0.48 && moveId === null) {
           moveId = t.identifier; moveStart = [t.clientX, t.clientY];
@@ -53,16 +75,20 @@ export class Jugador {
       }
     };
     const onMove = (e) => {
+      if (enControl(e)) return;
+      let usado = false;
       for (const t of e.changedTouches) {
         if (t.identifier === moveId) {
           this.touchMove.set(clamp((t.clientX - moveStart[0]) / 55, -1, 1), clamp((t.clientY - moveStart[1]) / 55, -1, 1));
+          usado = true;
         } else if (t.identifier === lookId) {
           this.yaw -= (t.clientX - lookLast[0]) * 0.006;
           this.pitch = clamp(this.pitch - (t.clientY - lookLast[1]) * 0.006, -1.35, 1.35);
           lookLast = [t.clientX, t.clientY];
+          usado = true;
         }
       }
-      e.preventDefault();
+      if (usado) e.preventDefault();
     };
     const onEnd = (e) => {
       for (const t of e.changedTouches) {
@@ -82,11 +108,49 @@ export class Jugador {
   }
 
   teleport(x, z, yaw = this.yaw, pitch = 0) {
+    this.flying = false;
+    this.landing = null;
     this.pos.set(x, this.groundHeightAt(x, z) + this.eye, z);
     this.yaw = yaw;
     this.pitch = pitch;
     this.vel.set(0, 0, 0);
     this.actualizarCamara(0);
+    this.emitirVuelo();
+  }
+
+  emitirVuelo() {
+    if (this.onFlightChange) this.onFlightChange(this.flying, !!this.landing);
+  }
+
+  toggleFlight(force) {
+    const activar = force === undefined ? !(this.flying || this.landing) : !!force;
+    if (activar) {
+      if (this.flying) return;
+      this.flying = true;
+      this.landing = null;
+      this.vel.multiplyScalar(0.35);
+    } else {
+      if (!this.flying || this.landing) return;
+      const [x, z] = this.findSafeLanding(this.pos.x, this.pos.z);
+      this.landing = { x, z };
+      this.flying = false;
+      this.vel.set(0, 0, 0);
+    }
+    this.emitirVuelo();
+  }
+
+  findSafeLanding(x, z) {
+    if (!this.bloqueado(x, z)) return [x, z];
+    for (let r = 2; r <= 48; r += 2) {
+      const samples = Math.max(12, Math.ceil(r * 1.5));
+      for (let i = 0; i < samples; i++) {
+        const a = i / samples * Math.PI * 2;
+        const px = x + Math.cos(a) * r;
+        const pz = z + Math.sin(a) * r;
+        if (!this.bloqueado(px, pz)) return [px, pz];
+      }
+    }
+    return [153, 430];
   }
 
   bloqueado(x, z) {
@@ -95,12 +159,23 @@ export class Jugador {
     return this.collision.blocked(x, z, this.radio);
   }
 
+  inputWalking() {
+    const forward = (this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0) - (this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0) - this.touchMove.y;
+    const side = (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0) - (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0) + this.touchMove.x;
+    return { forward, side, run: this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') };
+  }
+
   update(dt) {
     if (!this.enabled) return;
     dt = Math.min(dt, 0.05);
-    const forward = (this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0) - (this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0) - this.touchMove.y;
-    const side = (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0) - (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0) + this.touchMove.x;
-    const run = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+    if (this.landing) this.updateLanding(dt);
+    else if (this.flying) this.updateFlight(dt);
+    else this.updateWalking(dt);
+    this.actualizarCamara(dt);
+  }
+
+  updateWalking(dt) {
+    const { forward, side, run } = this.inputWalking();
     const speed = run ? 7.2 : 4.2;
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
     const fx = -sy, fz = -cy;
@@ -120,13 +195,74 @@ export class Jugador {
     else this.vel.x = 0;
     if (!this.bloqueado(this.pos.x, this.pos.z + stepZ)) this.pos.z += stepZ;
     else this.vel.z = 0;
-    this.actualizarCamara(dt);
+  }
+
+  updateFlight(dt) {
+    const { forward, side, run } = this.inputWalking();
+    const lift = (this.keys.has('Space') || this.touchUp ? 1 : 0) - (this.keys.has('KeyC') || this.keys.has('ControlLeft') || this.keys.has('ControlRight') || this.touchDown ? 1 : 0);
+    const speed = run ? 18 : 10;
+    const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const fx = -sy * cp, fy = sp, fz = -cy * cp;
+    const rx = cy, rz = -sy;
+    let mx = fx * forward + rx * side;
+    let my = fy * forward + lift;
+    let mz = fz * forward + rz * side;
+    const len = Math.hypot(mx, my, mz);
+    if (len > 1) { mx /= len; my /= len; mz /= len; }
+    const accel = len > 0.02 ? 4.8 : 3.4;
+    const k = Math.min(1, accel * dt);
+    this.vel.x += (mx * speed - this.vel.x) * k;
+    this.vel.y += (my * speed - this.vel.y) * k;
+    this.vel.z += (mz * speed - this.vel.z) * k;
+    this.pos.addScaledVector(this.vel, dt);
+
+    const antesX = this.pos.x, antesZ = this.pos.z;
+    this.pos.x = clamp(this.pos.x, -735, 735);
+    this.pos.z = clamp(this.pos.z, -735, 735);
+    if (this.pos.x !== antesX) this.vel.x = 0;
+    if (this.pos.z !== antesZ) this.vel.z = 0;
+    const ground = this.groundHeightAt(this.pos.x, this.pos.z);
+    const minY = ground + 0.45;
+    const maxY = ground + 135;
+    if (this.pos.y < minY) {
+      this.pos.y = minY;
+      if (this.vel.y < 0) this.vel.y = 0;
+    }
+    if (this.pos.y > maxY) {
+      this.pos.y = maxY;
+      if (this.vel.y > 0) this.vel.y = 0;
+    }
+  }
+
+  updateLanding(dt) {
+    const targetY = this.groundHeightAt(this.landing.x, this.landing.z) + this.eye;
+    const dx = this.landing.x - this.pos.x;
+    const dz = this.landing.z - this.pos.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > 0.001) {
+      const step = Math.min(dist, 8 * dt);
+      this.pos.x += dx / dist * step;
+      this.pos.z += dz / dist * step;
+    }
+    const dy = targetY - this.pos.y;
+    this.pos.y += clamp(dy, -13 * dt, 13 * dt);
+    if (dist < 0.12 && Math.abs(targetY - this.pos.y) < 0.18) {
+      this.pos.x = this.landing.x;
+      this.pos.z = this.landing.z;
+      this.pos.y = targetY;
+      this.landing = null;
+      this.vel.set(0, 0, 0);
+      this.emitirVuelo();
+    }
   }
 
   actualizarCamara(dt) {
-    const ground = this.groundHeightAt(this.pos.x, this.pos.z) + this.eye;
-    const k = dt > 0 ? Math.min(1, dt * 14) : 1;
-    this.pos.y += (ground - this.pos.y) * k;
+    if (!this.flying && !this.landing) {
+      const ground = this.groundHeightAt(this.pos.x, this.pos.z) + this.eye;
+      const k = dt > 0 ? Math.min(1, dt * 14) : 1;
+      this.pos.y += (ground - this.pos.y) * k;
+    }
     this.camera.position.copy(this.pos);
     this.camera.rotation.order = 'YXZ';
     this.camera.rotation.y = this.yaw;

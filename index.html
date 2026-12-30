@@ -12,9 +12,20 @@
     #objetivo { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: min(90vw, 900px); padding: 8px 14px; border-radius: 8px; background: rgba(20,14,8,.48); font-weight: 700; font-size: clamp(13px, 1.8vw, 18px); text-align: center; }
     #panel { position: absolute; left: 10px; bottom: 10px; max-width: min(46vw, 430px); padding: 8px 10px; border-radius: 8px; background: rgba(10,12,15,.48); font-size: 12px; line-height: 1.35; }
     #estadoGX { color: #ffd89b; font-weight: 700; }
-    #creditos { position: absolute; right: 10px; top: 64px; max-width: min(34vw, 360px); padding: 7px 9px; border-radius: 8px; background: rgba(10,12,15,.42); font-size: 10.5px; line-height: 1.28; color: #e8dcc8; }
-    #botonGX { position: absolute; right: 10px; top: 10px; pointer-events: auto; min-width: 96px; min-height: 44px; border: 1px solid rgba(255,220,160,.65); border-radius: 8px; background: rgba(35,22,10,.72); color: #ffe3ae; font-weight: 800; cursor: pointer; }
-    #botonGX:focus-visible { outline: 3px solid #fff; }
+    #estadoVuelo { color: #bde7ff; font-weight: 700; margin-top: 2px; }
+    #creditos { position: absolute; right: 10px; top: 118px; max-width: min(34vw, 360px); padding: 7px 9px; border-radius: 8px; background: rgba(10,12,15,.42); font-size: 10.5px; line-height: 1.28; color: #e8dcc8; }
+    #botonGX, #botonVuelo { position: absolute; right: 10px; pointer-events: auto; min-width: 112px; min-height: 44px; border: 1px solid rgba(255,220,160,.65); border-radius: 8px; background: rgba(35,22,10,.72); color: #ffe3ae; font-weight: 800; cursor: pointer; }
+    #botonGX { top: 10px; }
+    #botonVuelo { top: 64px; border-color: rgba(160,220,255,.65); color: #c9ecff; background: rgba(10,28,42,.72); }
+    #botonVuelo.activo { background: rgba(18,82,122,.82); box-shadow: 0 0 12px rgba(90,190,255,.45); }
+    #botonGX:focus-visible, #botonVuelo:focus-visible, #controlesVuelo button:focus-visible { outline: 3px solid #fff; }
+    #controlesVuelo { position: absolute; right: 12px; bottom: 12px; display: none; grid-template-columns: 58px 58px; gap: 10px; pointer-events: none; }
+    body.tactil #controlesVuelo { display: grid; }
+    #controlesVuelo button { pointer-events: auto; width: 58px; height: 58px; border-radius: 50%; border: 1px solid rgba(190,230,255,.72); background: rgba(8,32,48,.62); color: #dcf4ff; font-size: 24px; font-weight: 900; touch-action: none; }
+    @media (max-width: 720px) {
+      #panel { max-width: 68vw; font-size: 11px; }
+      #creditos { top: auto; right: 8px; bottom: 86px; max-width: 42vw; font-size: 9px; }
+    }
     #cargando { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); max-width: 82vw; padding: 12px 16px; border-radius: 10px; background: rgba(12,10,8,.68); color: #ffe0a6; font-weight: 700; letter-spacing: .04em; text-align: center; }
   </style>
   <script type="importmap">
@@ -39,9 +50,15 @@
   <div id="hud">
     <div id="objetivo">Cargando Zamora real…</div>
     <button id="botonGX" type="button">GX ON (G)</button>
+    <button id="botonVuelo" type="button">VUELO OFF (F)</button>
+    <div id="controlesVuelo" aria-label="Controles táctiles de vuelo">
+      <button id="subirVuelo" type="button" aria-label="Subir en vuelo">▲</button>
+      <button id="bajarVuelo" type="button" aria-label="Bajar en vuelo">▼</button>
+    </div>
     <div id="panel">
       <div id="estadoGX">GX=1</div>
-      <div id="ayuda">Pulsa para mirar · WASD anda · Shift corre · G alterna GX · táctil: izquierda anda, derecha mira</div>
+      <div id="estadoVuelo">VUELO OFF · pulsa F</div>
+      <div id="ayuda">Pulsa para mirar · WASD/flechas anda · Shift corre/boost · F vuelo · en vuelo: WASD sigue la mirada, Espacio sube, C o Ctrl baja · G alterna GX · táctil: izquierda anda, derecha mira</div>
     </div>
     <div id="creditos">Huellas/plantas: DG del Catastro, transformadas · Calles, agua, murallas y lugares: © OpenStreetMap, ODbL 1.0 · Relieve MDT05 y comprobación PNOA: IGN, CC BY 4.0 scne.es · Three.js 0.170.0 MIT</div>
     <div id="cargando"></div>
