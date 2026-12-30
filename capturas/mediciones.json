@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-30T14:26:37.040Z",
+  "fecha": "2026-12-30T22:21:51.975Z",
   "url": "http://127.0.0.1:8137/index.html",
   "viewport": {
     "width": 960,
@@ -9,152 +9,229 @@
   "executablePath": "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "initialInfo": {
     "ready": true,
-    "framesPresented": 282,
-    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "errors": [],
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gx": 1,
     "player": {
-      "x": 0,
-      "y": 7.44,
-      "z": 79
+      "x": 153,
+      "y": -18.10800018310547,
+      "z": 430,
+      "yaw": 0,
+      "pitch": 0.08
     },
-    "renderer": {
+    "resolution": {
       "width": 960,
-      "height": 540,
-      "calls": 1992,
-      "triangles": 403866
-    }
+      "height": 540
+    },
+    "stats": {
+      "casasDatos": 9696,
+      "casasRenderizadas": 8043,
+      "casasExcluidasSingulares": 95,
+      "modernasDatos": 6448,
+      "modernasRebajadas": 1837,
+      "callesDatos": 1533,
+      "callesSegmentos": 10432,
+      "murallasDatos": 1568,
+      "murallasMedievales": 11,
+      "murallaSegmentos": 540,
+      "aguaDatos": 11,
+      "singularesDatos": 47,
+      "iglesiasModeladas": [
+        "Iglesia de San Isidoro",
+        "Iglesia de San Cipriano",
+        "Iglesia de San Esteban",
+        "Iglesia de Santa María de la Horta",
+        "Iglesia de Santiago el Burgo",
+        "Iglesia de San Vicente Mártir",
+        "Iglesia de Santo Tomé",
+        "Iglesia de San Pedro y San Ildefonso",
+        "Iglesia de Santa María Magdalena",
+        "Iglesia de Santa Lucía",
+        "Iglesia de San Antolín",
+        "Iglesia y Convento del Tránsito",
+        "Iglesia de San Claudio de Olivares",
+        "Iglesia de Santiago el Viejo",
+        "Iglesia de San Juan Bautista",
+        "Iglesia de San Lázaro",
+        "Iglesia del Espíritu Santo",
+        "Iglesia de Santa María la Nueva",
+        "Ermita de Nuestra Señora de los Remedios",
+        "Iglesia de San Leonardo",
+        "Iglesia de San Torcuato",
+        "Antigua Ermita de la Vega"
+      ],
+      "verticesTerreno": 90601,
+      "triTerreno": 180000,
+      "triCasas": 217048,
+      "triCalles": 21079,
+      "triMurallas": 22428,
+      "triCatedral": 284,
+      "triCastillo": 1524,
+      "triIglesias": 1684,
+      "triPuente": 1672,
+      "ventanas": 59797,
+      "puertas": 4803,
+      "puntosAllanados": 24489,
+      "cotaCentro": 648.2364416956042,
+      "desnivelMin": -28.239999771118164,
+      "desnivelMax": 10.100000381469727,
+      "centro": [
+        41.5015,
+        -5.75
+      ],
+      "radio": 750
+    },
+    "drawCalls": 121,
+    "triangles": 1637996
   },
   "finalInfo": {
     "ready": true,
-    "framesPresented": 640,
-    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "errors": [],
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "gx": 0,
     "player": {
-      "x": -18,
-      "y": 2.434928878243056,
-      "z": 66
+      "x": 350,
+      "y": -19.539999771118165,
+      "z": 520,
+      "yaw": 0.95,
+      "pitch": 0.12
     },
-    "renderer": {
+    "resolution": {
       "width": 960,
-      "height": 540,
-      "calls": 589,
-      "triangles": 123408
-    }
+      "height": 540
+    },
+    "stats": {
+      "casasDatos": 9696,
+      "casasRenderizadas": 8043,
+      "casasExcluidasSingulares": 95,
+      "modernasDatos": 6448,
+      "modernasRebajadas": 1837,
+      "callesDatos": 1533,
+      "callesSegmentos": 10432,
+      "murallasDatos": 1568,
+      "murallasMedievales": 11,
+      "murallaSegmentos": 540,
+      "aguaDatos": 11,
+      "singularesDatos": 47,
+      "iglesiasModeladas": [
+        "Iglesia de San Isidoro",
+        "Iglesia de San Cipriano",
+        "Iglesia de San Esteban",
+        "Iglesia de Santa María de la Horta",
+        "Iglesia de Santiago el Burgo",
+        "Iglesia de San Vicente Mártir",
+        "Iglesia de Santo Tomé",
+        "Iglesia de San Pedro y San Ildefonso",
+        "Iglesia de Santa María Magdalena",
+        "Iglesia de Santa Lucía",
+        "Iglesia de San Antolín",
+        "Iglesia y Convento del Tránsito",
+        "Iglesia de San Claudio de Olivares",
+        "Iglesia de Santiago el Viejo",
+        "Iglesia de San Juan Bautista",
+        "Iglesia de San Lázaro",
+        "Iglesia del Espíritu Santo",
+        "Iglesia de Santa María la Nueva",
+        "Ermita de Nuestra Señora de los Remedios",
+        "Iglesia de San Leonardo",
+        "Iglesia de San Torcuato",
+        "Antigua Ermita de la Vega"
+      ],
+      "verticesTerreno": 90601,
+      "triTerreno": 180000,
+      "triCasas": 217048,
+      "triCalles": 21079,
+      "triMurallas": 22428,
+      "triCatedral": 284,
+      "triCastillo": 1524,
+      "triIglesias": 1684,
+      "triPuente": 1672,
+      "ventanas": 59797,
+      "puertas": 4803,
+      "puntosAllanados": 24489,
+      "cotaCentro": 648.2364416956042,
+      "desnivelMin": -28.239999771118164,
+      "desnivelMax": 10.100000381469727,
+      "centro": [
+        41.5015,
+        -5.75
+      ],
+      "radio": 750
+    },
+    "drawCalls": 67,
+    "triangles": 581183
   },
   "consoleMessages": [],
   "controles": {
-    "keyDisplacementMetersIn05s": 2.187,
+    "keyDisplacementMetersIn05s": 2.258,
     "beforeKey": {
-      "x": 0,
-      "y": 7.44,
-      "z": 79
+      "x": 153,
+      "y": -18.10800018310547,
+      "z": 430,
+      "yaw": 0,
+      "pitch": 0.08
     },
     "afterKey": {
-      "x": 0,
-      "y": 7.44,
-      "z": 76.81333483685447
+      "x": 153,
+      "y": -18.00136233489919,
+      "z": 427.74219617245393,
+      "yaw": 0,
+      "pitch": 0.08
     },
     "route": {
       "success": true,
-      "legs": [
+      "result": [
         {
-          "target": [
-            0,
-            10
-          ],
-          "reached": true,
-          "distance": 1.1,
-          "seconds": 16.23,
-          "position": [
-            0,
-            11.1
-          ]
+          "x": 154,
+          "z": 420,
+          "blocked": false
         },
         {
-          "target": [
-            0,
-            -2
-          ],
-          "reached": true,
-          "distance": 1.13,
-          "seconds": 2.85,
-          "position": [
-            0,
-            -0.87
-          ]
+          "x": 153.9,
+          "z": 401,
+          "blocked": false
         },
         {
-          "target": [
-            -2,
-            -15
-          ],
-          "reached": true,
-          "distance": 1.11,
-          "seconds": 3.13,
-          "position": [
-            -1.84,
-            -13.9
-          ]
+          "x": 148.4,
+          "z": 291,
+          "blocked": false
         },
         {
-          "target": [
-            1,
-            -30
-          ],
-          "reached": true,
-          "distance": 1.11,
-          "seconds": 3.63,
-          "position": [
-            0.8,
-            -28.91
-          ]
+          "x": 152.2,
+          "z": 188,
+          "blocked": false
         },
         {
-          "target": [
-            5,
-            -41
-          ],
-          "reached": true,
-          "distance": 1.11,
-          "seconds": 2.78,
-          "position": [
-            4.63,
-            -39.95
-          ]
+          "x": 152.2,
+          "z": 142,
+          "blocked": false
         },
         {
-          "target": [
-            10,
-            -43.5
-          ],
-          "reached": true,
-          "distance": 1.1,
-          "seconds": 1.28,
-          "position": [
-            9.06,
-            -42.92
-          ]
+          "x": 151.8,
+          "z": 132,
+          "blocked": false
         },
         {
-          "target": [
-            18,
-            -44.2
-          ],
-          "reached": true,
-          "distance": 1.14,
-          "seconds": 1.88,
-          "position": [
-            16.87,
-            -44.05
-          ]
+          "x": 151.6,
+          "z": 122,
+          "blocked": false
+        },
+        {
+          "x": 154.6,
+          "z": 112,
+          "blocked": false
+        },
+        {
+          "x": 171.5,
+          "z": 102,
+          "blocked": false
+        },
+        {
+          "x": 191.6,
+          "z": 93,
+          "blocked": false
         }
-      ],
-      "final": {
-        "x": 16.86678279584267,
-        "y": 10.159789007583388,
-        "z": -44.053026991815926
-      },
-      "method": "simulación síncrona a 60 pasos/s usando exactamente Jugador.update, su cápsula y los mismos colisionadores"
+      ]
     }
   },
   "resultados": [
@@ -162,240 +239,130 @@
       "site": "puente_catedral",
       "label": "puente_catedral",
       "gx1": {
-        "avgMs": 8.27,
-        "medianMs": 8.4,
-        "minMs": 7.1,
-        "maxMs": 9.7,
+        "avgMs": 5.22,
         "frames": 18,
         "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 1992,
-        "triangles": 403866,
-        "geometries": 331,
-        "textures": 46,
-        "gx": 1,
+        "drawCalls": 121,
+        "triangles": 1637996,
         "width": 960,
         "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        "gx": 1
       },
       "gx0": {
-        "avgMs": 2.74,
-        "medianMs": 2.6,
-        "minMs": 2.4,
-        "maxMs": 3.8,
+        "avgMs": 1.77,
         "frames": 18,
         "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 619,
-        "triangles": 124048,
-        "geometries": 332,
-        "textures": 46,
-        "gx": 0,
+        "drawCalls": 38,
+        "triangles": 575611,
         "width": 960,
         "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        "gx": 0
       },
       "captureGx1": "capturas/01_puente_catedral_gx1.png",
       "captureGx0": "capturas/01_puente_catedral_gx0.png"
     },
     {
+      "site": "catedral_cimborrio",
+      "label": "catedral_cimborrio",
+      "gx1": {
+        "avgMs": 4.49,
+        "frames": 18,
+        "warmup": 6,
+        "drawCalls": 157,
+        "triangles": 1649204,
+        "width": 960,
+        "height": 540,
+        "gx": 1
+      },
+      "gx0": {
+        "avgMs": 2.36,
+        "frames": 18,
+        "warmup": 6,
+        "drawCalls": 46,
+        "triangles": 578271,
+        "width": 960,
+        "height": 540,
+        "gx": 0
+      },
+      "captureGx1": "capturas/02_catedral_cimborrio_gx1.png",
+      "captureGx0": null
+    },
+    {
+      "site": "castillo_murallas",
+      "label": "castillo_murallas",
+      "gx1": {
+        "avgMs": 3.64,
+        "frames": 18,
+        "warmup": 6,
+        "drawCalls": 115,
+        "triangles": 1641636,
+        "width": 960,
+        "height": 540,
+        "gx": 1
+      },
+      "gx0": {
+        "avgMs": 2,
+        "frames": 18,
+        "warmup": 6,
+        "drawCalls": 22,
+        "triangles": 574367,
+        "width": 960,
+        "height": 540,
+        "gx": 0
+      },
+      "captureGx1": "capturas/03_castillo_murallas_gx1.png",
+      "captureGx0": null
+    },
+    {
       "site": "calle_casco",
       "label": "calle_casco",
       "gx1": {
-        "avgMs": 6.27,
-        "medianMs": 5.6,
-        "minMs": 5.1,
-        "maxMs": 8.8,
+        "avgMs": 4.95,
         "frames": 18,
         "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 1203,
-        "triangles": 387096,
-        "geometries": 332,
-        "textures": 46,
-        "gx": 1,
+        "drawCalls": 159,
+        "triangles": 1644340,
         "width": 960,
         "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        "gx": 1
       },
       "gx0": {
-        "avgMs": 2.42,
-        "medianMs": 2.4,
-        "minMs": 2,
-        "maxMs": 3.1,
+        "avgMs": 3.33,
         "frames": 18,
         "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 435,
-        "triangles": 119987,
-        "geometries": 332,
-        "textures": 46,
-        "gx": 0,
+        "drawCalls": 59,
+        "triangles": 580799,
         "width": 960,
         "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        "gx": 0
       },
-      "captureGx1": "capturas/02_calle_casco_gx1.png",
-      "captureGx0": "capturas/02_calle_casco_gx0.png"
+      "captureGx1": "capturas/04_calle_casco_gx1.png",
+      "captureGx0": "capturas/04_calle_casco_gx0.png"
     },
     {
-      "site": "puerta_muralla",
-      "label": "puerta_muralla",
+      "site": "vista_general",
+      "label": "vista_general",
       "gx1": {
-        "avgMs": 8.23,
-        "medianMs": 7.8,
-        "minMs": 6.6,
-        "maxMs": 12.5,
+        "avgMs": 4.87,
         "frames": 18,
         "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 1934,
-        "triangles": 401970,
-        "geometries": 332,
-        "textures": 46,
-        "gx": 1,
+        "drawCalls": 167,
+        "triangles": 1644724,
         "width": 960,
         "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        "gx": 1
       },
       "gx0": {
-        "avgMs": 2.69,
-        "medianMs": 2.6,
-        "minMs": 2.2,
-        "maxMs": 4.1,
+        "avgMs": 1.66,
         "frames": 18,
         "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 607,
-        "triangles": 123664,
-        "geometries": 332,
-        "textures": 46,
-        "gx": 0,
+        "drawCalls": 67,
+        "triangles": 581183,
         "width": 960,
         "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        "gx": 0
       },
-      "captureGx1": "capturas/03_puerta_muralla_gx1.png",
-      "captureGx0": "capturas/03_puerta_muralla_gx0.png"
-    },
-    {
-      "site": "castillo",
-      "label": "castillo",
-      "gx1": {
-        "avgMs": 5.28,
-        "medianMs": 4.9,
-        "minMs": 4.4,
-        "maxMs": 6.6,
-        "frames": 18,
-        "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 972,
-        "triangles": 363674,
-        "geometries": 332,
-        "textures": 46,
-        "gx": 1,
-        "width": 960,
-        "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
-      },
-      "gx0": {
-        "avgMs": 2.28,
-        "medianMs": 2.2,
-        "minMs": 1.8,
-        "maxMs": 3.2,
-        "frames": 18,
-        "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 414,
-        "triangles": 116906,
-        "geometries": 332,
-        "textures": 46,
-        "gx": 0,
-        "width": 960,
-        "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
-      },
-      "captureGx1": "capturas/04_castillo_gx1.png",
-      "captureGx0": null
-    },
-    {
-      "site": "plaza_catedral",
-      "label": "plaza_catedral",
-      "gx1": {
-        "avgMs": 5.84,
-        "medianMs": 5.3,
-        "minMs": 4.3,
-        "maxMs": 8.2,
-        "frames": 18,
-        "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 920,
-        "triangles": 369388,
-        "geometries": 332,
-        "textures": 46,
-        "gx": 1,
-        "width": 960,
-        "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
-      },
-      "gx0": {
-        "avgMs": 3.05,
-        "medianMs": 3.1,
-        "minMs": 2,
-        "maxMs": 5.3,
-        "frames": 18,
-        "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 405,
-        "triangles": 119587,
-        "geometries": 332,
-        "textures": 46,
-        "gx": 0,
-        "width": 960,
-        "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
-      },
-      "captureGx1": "capturas/05_plaza_catedral_gx1.png",
-      "captureGx0": null
-    },
-    {
-      "site": "rio_duero",
-      "label": "rio_duero",
-      "gx1": {
-        "avgMs": 7.25,
-        "medianMs": 7.1,
-        "minMs": 6.5,
-        "maxMs": 8.6,
-        "frames": 18,
-        "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 1872,
-        "triangles": 401306,
-        "geometries": 332,
-        "textures": 46,
-        "gx": 1,
-        "width": 960,
-        "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
-      },
-      "gx0": {
-        "avgMs": 2.78,
-        "medianMs": 2.6,
-        "minMs": 2.3,
-        "maxMs": 3.7,
-        "frames": 18,
-        "warmup": 6,
-        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
-        "drawCalls": 589,
-        "triangles": 123408,
-        "geometries": 332,
-        "textures": 46,
-        "gx": 0,
-        "width": 960,
-        "height": 540,
-        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
-      },
-      "captureGx1": "capturas/06_rio_duero_gx1.png",
+      "captureGx1": "capturas/05_vista_general_gx1.png",
       "captureGx0": null
     }
   ]

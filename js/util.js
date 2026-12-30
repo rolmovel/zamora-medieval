@@ -1,8 +1,4 @@
 export const SEMILLA = 20261230;
-export const PUENTE_Z0 = 4;
-export const PUENTE_Z1 = 82;
-export const PUENTE_Y = 5.82;
-export const AGUA_Y = 0.34;
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -50,47 +46,6 @@ export function fbm2(x, y, octaves = 4, seed = SEMILLA) {
   return sum / norm;
 }
 
-function boxMask(x, z, minX, maxX, minZ, maxZ, soft) {
-  const mx = smoothstep(minX - soft, minX + soft, x) * (1 - smoothstep(maxX - soft, maxX + soft, x));
-  const mz = smoothstep(minZ - soft, minZ + soft, z) * (1 - smoothstep(maxZ - soft, maxZ + soft, z));
-  return mx * mz;
-}
-
-export function terrainHeight(x, z) {
-  // Loma comprimida y procedural: norte alto, cauce sur rebajado. No usa MDT05.
-  let h = 5.0 + (20 - z) * 0.055;
-
-  // Margen sur algo más agradable para la entrada al puente.
-  if (z > 62) {
-    const s = smoothstep(62, 82, z);
-    h = lerp(h, 3.25 + (z - 62) * 0.018, s);
-  }
-
-  // Cauce del Duero, ancho y suave.
-  const dz = (z - 47) / 16;
-  h -= 7.0 * Math.exp(-dz * dz);
-
-  // El casco se asienta sobre una plataforma más regular, pero no plana de ordenador.
-  const urbano = boxMask(x, z, -62, 62, -80, 8, 12);
-  const n = fbm2(x * 0.035, z * 0.035, 4, SEMILLA) - 0.5;
-  h += n * lerp(0.82, 0.18, urbano);
-
-  // Pequeño resalte rocoso en el extremo oeste para el castillo.
-  const cx = x + 49, cz = z + 58;
-  h += 1.25 * Math.exp(-(cx * cx + cz * cz) / 520);
-
-  return h;
-}
-
-export function onBridge(x, z, margin = 0) {
-  return x > -3.25 - margin && x < 3.25 + margin && z > PUENTE_Z0 - margin && z < PUENTE_Z1 + margin;
-}
-
-export function groundHeightAt(x, z) {
-  if (onBridge(x, z, 0.05)) return PUENTE_Y;
-  return terrainHeight(x, z);
-}
-
 export function distancePointSegment2(px, pz, x1, z1, x2, z2) {
   const vx = x2 - x1, vz = z2 - z1;
   const wx = px - x1, wz = pz - z1;
@@ -98,4 +53,38 @@ export function distancePointSegment2(px, pz, x1, z1, x2, z2) {
   const t = len2 > 0 ? clamp((wx * vx + wz * vz) / len2, 0, 1) : 0;
   const dx = px - (x1 + vx * t), dz = pz - (z1 + vz * t);
   return Math.sqrt(dx * dx + dz * dz);
+}
+
+export function polygonArea(points) {
+  let a = 0;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i], q = points[(i + 1) % points.length];
+    a += p[0] * q[1] - q[0] * p[1];
+  }
+  return a / 2;
+}
+
+export function pointInPolygon(x, z, points) {
+  let inside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const xi = points[i][0], zi = points[i][1];
+    const xj = points[j][0], zj = points[j][1];
+    if (((zi > z) !== (zj > z)) && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-12) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+export function centroid(points) {
+  let x = 0, z = 0;
+  for (const p of points) { x += p[0]; z += p[1]; }
+  return [x / points.length, z / points.length];
+}
+
+export function bboxOf(points) {
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const p of points) {
+    minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+    minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]);
+  }
+  return { minX, maxX, minZ, maxZ };
 }

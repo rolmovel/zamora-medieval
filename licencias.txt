@@ -1,13 +1,27 @@
 Zamora medieval — licencias y orígenes
 
-Código, geometría procedural, texturas procedurales y capturas generadas en este proyecto: CC0 1.0 Universal.
+Código, geometría procedural, texturas procedurales, documentos y capturas generadas en este proyecto:
+CC0 1.0 Universal.
+
+Datos derivados publicados en webdatos/:
+
+- Huellas y número de plantas de edificios: Dirección General del Catastro, transformadas.
+- Calles, agua, murallas, singulares, zonas verdes y lugares: © colaboradores de OpenStreetMap,
+  ODbL 1.0 (https://www.openstreetmap.org/copyright), modificado. La base derivada
+  webdatos/mapa.json se ofrece con la misma licencia ODbL 1.0.
+- Relieve: MDT05, Instituto Geográfico Nacional / scne.es, CC BY 4.0, transformado.
+- Foto aérea PNOA: Instituto Geográfico Nacional / scne.es, CC BY 4.0. Se usó solo para
+  comprobar el registro territorial; no se publica como textura ni como archivo en la web.
 
 Biblioteca runtime:
-- Three.js 0.170.0, licencia MIT. Copyright 2010-2024 Three.js authors. Se carga desde jsDelivr con versión fijada.
 
-Herramienta solo de verificación, no necesaria para jugar:
+- Three.js 0.170.0, licencia MIT. Copyright 2010-2024 Three.js authors.
+  Cargada con versión fijada desde jsDelivr mediante importmap.
+
+Herramienta de desarrollo/verificación, no necesaria para jugar:
+
 - puppeteer-core 26.3.0, licencia Apache-2.0.
 
-No se usan modelos, fotografías ni texturas de terceros. Las referencias públicas de la catedral, murallas, castillo y Puente de Piedra de Zamora se usaron solo para consultar silueta, disposición y medidas aproximadas; no se copia ni redistribuye imagen ajena.
-
-No se usan Jolt Physics ni Recast Navigation en este trozo.
+No se redistribuyen modelos, fotografías ni texturas de terceros. Las siluetas de catedral,
+castillo, murallas y Puente de Piedra se modelan proceduralmente a partir de la geometría
+de los datos citados.

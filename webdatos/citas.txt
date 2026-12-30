@@ -1,0 +1,4 @@
+Calles y lugares: © colaboradores de OpenStreetMap, ODbL 1.0 (openstreetmap.org/copyright), modificado. La base derivada (mapa.json) se ofrece con la misma licencia.
+Huellas y plantas de los edificios: Dirección General del Catastro, transformadas.
+Relieve: MDT05, CC BY 4.0 scne.es (Instituto Geográfico Nacional), transformado.
+Foto aérea para comprobar: PNOA, CC BY 4.0 scne.es (Instituto Geográfico Nacional).

@@ -1,90 +1,87 @@
-# DISENO.md — Zamora medieval
+# Zamora medieval con datos reales
 
 ## Concepto
 
-Un paseo jugable en primera persona, de 3-5 minutos, desde la margen sur del Duero hasta la catedral de Zamora: cruzar el Puente de Piedra, entrar por la muralla y subir por el casco antiguo hasta contemplar el cimborrio gallonado.
+Reconstrucción navegable en primera persona del casco de Zamora a partir de la planta real actual, reinterpretada visualmente como una ciudad medieval. El objetivo no es una maqueta histórica exacta año por año, sino que el jugador reconozca Zamora por su territorio y sus hitos: el Duero, el Puente de Piedra, la catedral con su cimborrio gallonado, el castillo, las murallas y el tejido estrecho del casco.
 
-- Género: escenario recorrible / prototipo de aventura contemplativa.
-- Público: jugadores de PC interesados en patrimonio y exploración.
-- Plataforma: navegador web estático, Three.js.
-- Duración del trozo: 3-5 minutos.
-- Lo distinto: una silueta reconocible de Zamora construida proceduralmente, con recorrido guiado y comparación técnica GX on/off.
+La versión anterior procedural queda sustituida en la misma URL pública.
 
-## Jugar
+## Datos y área
 
-El jugador anda con WASD, mira con ratón tras pulsar la pantalla (pointer lock), corre con Shift y alterna GX con G o el botón superior. En pantalla hay siempre un único objetivo:
+Comando usado para regenerar los datos:
 
-1. Cruza el Puente de Piedra.
-2. Entra por la puerta de la muralla.
-3. Sube por la calle empedrada.
-4. Llega a la plaza de la catedral.
-5. Acércate al cimborrio.
+```bash
+python -X utf8 mapa_real.py 41.5015 -5.7500 750 datos_zamora 1950
+```
 
-No hay inventario, enemigos, fabricación, economía ni multijugador. No hace falta botón «Usar» porque no hay acciones contextuales.
+Centro: `41.5015, -5.7500`. Radio: `750 m`. Este área cubre catedral, castillo, Puente de Piedra, el cauce del Duero, el casco histórico y Plaza Mayor, además de parte del ensanche. Se eligió ese centro y radio para no cortar el puente ni dejar fuera el frente monumental occidental.
 
-## Biblia visual
+La ejecución con año de corte `1950` descarga también los años de construcción del Catastro. Las huellas marcadas como posteriores a 1950 se limitan a 3 plantas; las no modernas se limitan a 4. El vestido de época se aplica a todas por igual.
 
-Concepto: tarde cálida de piedra dorada sobre el Duero, ciudad alta, compacta y defensiva.
+Datos publicados en la web:
 
-Referencias públicas principales: RomanicoZamora y fichas turísticas/monumentales de la catedral, castillo y Puente de Piedra. Las fotos sirven solo como referencia de silueta/disposición; no se copian ni publican imágenes ajenas.
+- `webdatos/mapa.json`: casas, calles, agua, murallas, zonas verdes, singulares y lugares OSM.
+- `webdatos/relieve.json`: rejilla MDT05 comprimida.
+- `webdatos/citas.txt`: atribuciones.
 
-Paleta:
+Los datos pesados de trabajo (`datos_zamora/mdt.tif`, GML del Catastro, OSM crudo y ortofoto PNOA) quedan fuera de Git y del despliegue mediante `.gitignore`.
 
-- Arenisca dorada Zamora: `#b98f55`, sombras `#6f5438`.
-- Teja cerámica: `#9f4630` y `#c5653f`.
-- Madera envejecida: `#5a351f`.
-- Empedrado: grises cálidos `#777066`, `#4f4a43`.
-- Duero: verde azulado profundo con reflejo de cielo.
-- Cielo: azul cenital frío ahorquillado hacia horizonte ámbar.
+Cifras cargadas:
 
-Materiales: piedra arenisca granular, sillería oscura defensiva, teja con filas, madera con vetas, empedrado irregular, tierra/hierba. Todos son MeshStandardMaterial PBR con mapas de color, normal y rugosidad horneados proceduralmente al arrancar; cada material mezcla dos escalas de ruido para evitar repetición.
+- 9.696 huellas de edificios Catastro; 8.043 renderizadas tras excluir singulares y solapes del puente.
+- 9.690 huellas con año; 6.448 marcadas como posteriores a 1950; 1.837 fueron efectivamente rebajadas por superar 3 plantas.
+- 1.533 vías OSM, convertidas en 10.432 segmentos de calle.
+- 1.568 trazados OSM etiquetados como muro; 11 corresponden a murallas identificadas por nombre y producen 540 tramos.
+- 11 elementos de agua, 47 singulares y 199 zonas verdes.
+- Relieve: cota de referencia 648,24 m; rango relativo de -28,24 a +10,10 m sobre una rejilla de 301×301 vértices (paso 5 m).
 
-Luz: sol bajo de tarde, cálido y direccional; sombras frías, niebla azulada de distancia y entorno procedural PMREM. La luz guía hacia el norte: puente, puerta, calle y cimborrio.
+## Construcción
 
-Arquitectura: edificios fieles en silueta, no copia arqueológica piedra a piedra. Catedral con tambor de 16 ventanas, cúpula gallonada con escamas, cupulines y Torre del Salvador alta; murallas con cubos semicirculares y almenas; castillo romboidal con torres poligonales y foso seco; puente largo de arcos apuntados y tajamares triangulares.
+- **Relieve:** `relieve.json` se decodifica en `js/terreno.js`; la malla sigue el MDT05 suavizado por la herramienta. Bajo cada edificio se allana el terreno dentro de su huella para evitar que asome por el suelo.
+- **Casas:** cada huella Catastro se limpia, extruye y coloca sobre el punto más bajo de su perímetro. Altura: plantas × 2,8 m + 0,6 m. La geometría se fusiona por material; no hay una malla por casa. Las fachadas usan piedra, encalado o entramado con variación determinista por huella, tejados inclinados, ventanas y puertas instanciadas.
+- **Calles:** las vías OSM se convierten en bandas de empedrado/tierra sobre el relieve. Las plazas cerradas se triangulan cuando su geometría es válida.
+- **Agua:** el Duero se deriva del trazado OSM de agua como una cinta ancha animada. En GX usa `Reflector`; sin GX usa una superficie translúcida.
+- **Murallas:** solo se levantan los trazados OSM cuyo nombre contiene “muralla”, con almenas, puertas en pasos principales y colisión.
+- **Singulares:** las huellas correspondientes se sacan del conjunto genérico para no duplicarlas.
+  - Catedral: nave extruida sobre su huella, torre, tambor con ventanales, cúpula gallonada con escamas, linterna y torrecillas.
+  - Castillo: recinto sobre su huella, muros almenados, torreones y torre principal sobre el espolón.
+  - Puente de Piedra: polígono real OSM, tablero transitable, pretiles con colisión, 16 arcos, pilas y estribos macizos.
+  - Iglesias románicas del radio: se modelan con nave, cubierta, torre y ábside sencillo.
+- **Jugador:** WASD + ratón con pointer lock, Shift para correr, ojos a 1,7 m, terreno/puente como suelo y colisiones 2D contra huellas, murallas y pretiles.
 
-Vegetación: chopos y hierba de ribera, poca vegetación dentro de la muralla.
+## GX
 
-Interfaz: texto superior legible, pequeño panel de controles y estado GX. Nada tapa el centro de la imagen.
+El interruptor `G` y el botón visible alternan:
 
-Efectos GX=1: SSAO, bloom selectivo, gradación/viñeta, reflejo planar del agua, haces volumétricos suaves y polvo. GX=0: render base directo, agua simple sin reflejo caro ni volumétrica.
+- **GX ON:** sombras suaves, SSAO, bloom, gradación de color, niebla y agua reflectante.
+- **GX OFF:** render base sin postproceso ni reflejo de agua.
 
-Forma de moverse: primera persona, cápsula simple contra cajas/segmentos/cilindros, altura por terreno o tablero del puente.
+El presupuesto era orientativo de 33 ms por fotograma. Las mediciones locales quedan muy por debajo; ver `INFORME.md`.
 
-Lo que NO aparece: tráfico moderno, turistas, carteles, vehículos, antenas, mobiliario urbano actual, personajes, combate, interfaz de inventario, mini-mapa, cielo nocturno, lluvia, océano FFT, vóxeles, multitudes ni física avanzada.
+## Técnica y rendimiento
 
-## Zona y recorrido
+- Three.js `0.170.0` fijado por importmap desde jsDelivr.
+- Sin bundler: módulos ES servidos directamente por GitHub Pages.
+- Texturas PBR procedurales horneadas en canvas (`js/materiales.js`); no se publica la ortofoto como textura.
+- Geometría fusionada con atributos de color y UV; ventanas/puertas mediante instancing.
+- Mundo de colisiones con hash espacial de 10 m.
+- Medición por `window.ZAMORA.measureFrames()` con `gl.readPixels()` para esperar a la GPU.
 
-Zona acotada de unos 240 x 200 m: el Duero cruza de oeste a este al sur; el Puente de Piedra une la orilla sur con la puerta de la muralla; el casco sube en loma hacia el norte; la catedral está en el extremo alto este y el castillo en el extremo alto oeste. La disposición es reconocible, comprimida para que el paseo dure minutos y no kilómetros.
+## Riesgos y límites de diseño
 
-## Técnica y presupuesto
+- La planta y el trazado son reales y actuales; la apariencia medieval de fachadas, cubiertas, ventanas y mobiliario es procedural e inventada.
+- Las fachadas no reproducen la arquitectura real edificio a edificio.
+- No hay interiores.
+- La vegetación es mínima y el mobiliario urbano histórico no está simulado.
+- El cauce MDT05/OSM es simplificado; la lámina de agua y los arcos aproximan la relación puente-río.
+- La selección de murallas depende de los nombres OSM; otros `barrier=wall` modernos se descartan deliberadamente.
 
-- Three.js `0.170.0` fijado, módulos desde CDN jsDelivr.
-- Página estática: `index.html` + `js/`; servidor `python -m http.server`.
-- Sin Unity. Blender no se usa porque no se asume instalado y la geometría procedural basta para el trozo.
-- Terreno: loma procedural con ruido de semilla fija; no se usa IGN MDT05 para evitar dependencia de descarga/procesado y mantener la zona comprimida.
-- Interruptor global `GX={v:1}`; G/botón alternan postprocesado y efectos caros.
-- Instancing para almenas, tejas de cumbrera, árboles, guijarros y hierba.
-- Resolución de medición: 960 x 540, devicePixelRatio 1.
-- Presupuesto objetivo: <=33 ms/fotograma en este PC; idealmente <200 dibujos y <250k triángulos. Se medirá serializando varios renders con `gl.readPixels` para esperar a GPU; el INFORME distinguirá lo que mide exactamente.
+## Licencias y atribución
 
-## Riesgos
+La atribución aparece visible en el HUD y está completa en `licencias.txt` y `webdatos/citas.txt`:
 
-1. SSAO + bloom + reflejo superan 33 ms: se comprueba pronto a 960 x 540 y se reducen resoluciones/radios.
-2. El CDN o el navegador headless fallan: se prueba con carga real y Puppeteer/Chrome local; si bloquea, se reporta el error exacto.
-3. Colisiones simples dejan pasar por puertas estrechas o esquinas: se recorre la ruta puente-catedral con posiciones de prueba y se ajustan colisionadores.
-
-## Ficha de recursos principales
-
-| nombre | para qué sirve | referencia pública | medidas aprox. en escena | triángulos | colisión | origen/licencia | estado |
-|---|---|---:|---:|---:|---|---|---|
-| puente_piedra | cruce inicial y vista del río | RomanicoZamora/Turismo Zamora: 16 arcos apuntados, tajamares triangulares; longitud real citada 180-280 m | 78 m comprimidos, 9 arcos, ancho 6,5 m | medio | tablero y pretil | geometría procedural propia, CC0 del proyecto | construido; nota en INFORME.md |
-| catedral_zamora | hito visual y final del recorrido | RomanicoZamora: cimborrio gallonado con escamas, tambor de 16 ventanas; Torre del Salvador 45 m | iglesia 28 x 24 m, torre 32 m comprimida, cimborrio 12 m | medio-alto | cajas/cilindros | geometría procedural propia, CC0 del proyecto | construido; nota en INFORME.md |
-| muralla_zamora | límite, puerta y lectura defensiva | murallas medievales de Zamora, cubos semicirculares | recinto comprimido 116 x 74 m, altura 7 m | medio | segmentos | geometría procedural propia, CC0 del proyecto | construido; nota en INFORME.md |
-| castillo_zamora | hito oeste y contrapeso compositivo | RomanicoZamora/JCYL: planta romboidal, torres pentagonales/heptagonal, foso seco | rombo 42 x 38 m, torre 17 m | medio | segmentos/círculos | geometría procedural propia, CC0 del proyecto | construido; nota en INFORME.md |
-| casco_cano | recorrido y escala humana | casas tradicionales de piedra y teja del casco antiguo | casas 6-11 m ancho, 4-7 m alto | bajo-medio | cajas | geometría procedural propia, CC0 del proyecto | construido; nota en INFORME.md |
-| rio_duero | separación sur/norte y reflejo | Duero a su paso por Zamora | lámina 260 x 42 m | bajo | bloqueo por profundidad | shader/geometría propios, CC0 del proyecto | construido; nota en INFORME.md |
-
-## Notas iniciales
-
-Sin notas todavía: la skill exige puntuar mirando capturas reales y ms medidos. Las notas 1-10 y defectos concretos quedarán en `INFORME.md`.
+- Huellas y plantas: Dirección General del Catastro, transformadas.
+- Calles, agua, murallas y lugares: © colaboradores de OpenStreetMap, ODbL 1.0, modificado; `mapa.json` derivado se ofrece con ODbL 1.0.
+- Relieve: MDT05 IGN, CC BY 4.0 scne.es, transformado.
+- PNOA: usada solo para comprobación, CC BY 4.0 scne.es; no se publica como textura.
+- Three.js 0.170.0: MIT.

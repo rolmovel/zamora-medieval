@@ -73,7 +73,7 @@ async function main() {
   const afterKey = await page.evaluate(() => ({ ...window.ZAMORA.info().player }));
   const keyDisplacement = Math.hypot(afterKey.x - beforeKey.x, afterKey.z - beforeKey.z);
 
-  const waypoints = [[0, 10], [0, -2], [-2, -15], [1, -30], [5, -41], [10, -43.5], [18, -44.2]];
+  const waypoints = [[154, 420], [153.9, 401], [148.4, 291], [152.2, 188], [152.2, 142], [151.8, 132], [151.6, 122], [154.6, 112], [171.5, 102], [191.6, 93]];
   const route = await page.evaluate((wps) => window.ZAMORA.simularRecorrido(wps), waypoints);
 
   const sites = await page.evaluate(() => window.ZAMORA.sitios);

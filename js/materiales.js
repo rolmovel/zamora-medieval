@@ -112,7 +112,7 @@ function bakePBR({ size = 256, seed, heightAt, colorAt, roughAt, normalStrength 
   map.colorSpace = THREE.SRGBColorSpace;
   for (const t of [map, normalMap, roughnessMap]) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.anisotropy = 4;
+    t.anisotropy = 8;
     t.needsUpdate = true;
   }
   return { map, normalMap, roughnessMap };
@@ -210,11 +210,41 @@ export function crearMateriales() {
   const escamas = makeMaterialSet('escamas_cimborrio', 'escamas', '#7c603f', '#d3ad70', SEMILLA + 8, 0.82);
   const yeso = makeMaterialSet('yeso_calido', 'piedra', '#9b805e', '#d9bf8d', SEMILLA + 9, 0.86);
 
+  const ce = document.createElement('canvas');
+  ce.width = ce.height = 256;
+  const xe = ce.getContext('2d');
+  xe.fillStyle = '#c8b083';
+  xe.fillRect(0, 0, 256, 256);
+  const im = xe.getImageData(0, 0, 256, 256);
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+    const i = (y * 256 + x) * 4;
+    const n = 0.86 + periodicFbm(x / 256, y / 256, 32, 2, SEMILLA + 91) * 0.24;
+    im.data[i] *= n; im.data[i + 1] *= n; im.data[i + 2] *= n;
+  }
+  xe.putImageData(im, 0, 0);
+  xe.fillStyle = '#3a2417';
+  for (const x of [0, 122, 244]) xe.fillRect(x, 0, 12, 256);
+  xe.fillRect(0, 0, 256, 10);
+  xe.fillRect(0, 122, 256, 11);
+  xe.fillRect(0, 246, 256, 10);
+  xe.strokeStyle = '#3a2417';
+  xe.lineWidth = 9;
+  xe.beginPath(); xe.moveTo(10, 126); xe.lineTo(124, 8); xe.moveTo(132, 126); xe.lineTo(246, 8); xe.stroke();
+  const texEnt = new THREE.CanvasTexture(ce);
+  texEnt.colorSpace = THREE.SRGBColorSpace;
+  texEnt.wrapS = texEnt.wrapT = THREE.RepeatWrapping;
+  texEnt.anisotropy = 8;
+  const entramado = new THREE.MeshStandardMaterial({ name: 'entramado_yeso_madera', map: texEnt, roughness: 0.88, metalness: 0 });
+
   const oscuro = new THREE.MeshStandardMaterial({ color: 0x17120d, roughness: 0.95, metalness: 0 });
   const hierbaSimple = new THREE.MeshStandardMaterial({ color: 0x4f6f2d, roughness: 0.95, metalness: 0 });
   const tronco = new THREE.MeshStandardMaterial({ color: 0x4a2e1d, roughness: 0.9, metalness: 0 });
   const hoja = new THREE.MeshStandardMaterial({ color: 0x4d682e, roughness: 0.88, metalness: 0 });
-  const aguaSimple = new THREE.MeshStandardMaterial({ color: 0x3f7f8d, emissive: 0x06242a, roughness: 0.28, metalness: 0, transparent: true, opacity: 0.96, side: THREE.DoubleSide });
+  const aguaSimple = new THREE.MeshStandardMaterial({ color: 0x2f6f80, emissive: 0x06242a, roughness: 0.34, metalness: 0, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
+  for (const m of [piedra, silleria, teja, madera, yeso, entramado, empedrado, escamas]) m.side = THREE.DoubleSide;
+  empedrado.polygonOffset = true;
+  empedrado.polygonOffsetFactor = -1;
+  empedrado.polygonOffsetUnits = -1;
 
-  return { piedra, silleria, teja, madera, empedrado, tierra, hierba, escamas, yeso, oscuro, hierbaSimple, tronco, hoja, aguaSimple };
+  return { piedra, silleria, teja, madera, empedrado, tierra, hierba, escamas, yeso, entramado, oscuro, hierbaSimple, tronco, hoja, aguaSimple };
 }

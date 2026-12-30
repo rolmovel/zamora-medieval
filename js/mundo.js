@@ -1,75 +1,528 @@
 import * as THREE from 'three';
-import { SEMILLA, mulberry32, terrainHeight, PUENTE_Y, PUENTE_Z0, PUENTE_Z1, clamp, lerp } from './util.js';
+import { SEMILLA, hash2i, clamp, lerp, polygonArea, pointInPolygon, centroid, bboxOf, distancePointSegment2 } from './util.js';
 
-function scaleUV(geometry, sx, sy) {
-  const uv = geometry.attributes.uv;
-  if (!uv) return geometry;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx, uv.getY(i) * sy);
-  uv.needsUpdate = true;
-  return geometry;
-}
+export const AGUA_Y = -26.9;
 
-function preparar(mesh, cast = true, receive = true) {
-  mesh.castShadow = cast;
-  mesh.receiveShadow = receive;
-  return mesh;
-}
+const CATEDRAL_XY = [-392.82, 265.36];
+const CASTILLO_XY = [-514.85, 161.43];
+const PUENTE_XY = [150.83, 249.32];
 
-function addColliderBox(colliders, x, z, w, d, pad = 0) {
-  colliders.push({ type: 'box', minX: x - w / 2 - pad, maxX: x + w / 2 + pad, minZ: z - d / 2 - pad, maxZ: z + d / 2 + pad });
-}
-function addColliderCircle(colliders, x, z, r) {
-  colliders.push({ type: 'circle', x, z, r });
-}
-function addColliderSegment(colliders, x1, z1, x2, z2, r) {
-  colliders.push({ type: 'segment', x1, z1, x2, z2, r });
-}
-
-function boxWorldUV(geometry, metersPerTile = 1.8) {
-  const pos = geometry.attributes.position;
-  const nor = geometry.attributes.normal;
-  const uv = geometry.attributes.uv;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
-    if (nx >= ny && nx >= nz) uv.setXY(i, z / metersPerTile, y / metersPerTile);
-    else if (ny >= nx && ny >= nz) uv.setXY(i, x / metersPerTile, z / metersPerTile);
-    else uv.setXY(i, x / metersPerTile, y / metersPerTile);
+class GeometryBuilder {
+  constructor() {
+    this.positions = [];
+    this.normals = [];
+    this.uvs = [];
+    this.colors = [];
+    this.triangles = 0;
   }
-  uv.needsUpdate = true;
-  return geometry;
+  tri(a, b, c, color = [1, 1, 1], uv = [[0, 0], [1, 0], [1, 1]]) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
+    const il = 1 / (Math.hypot(nx, ny, nz) || 1);
+    nx *= il; ny *= il; nz *= il;
+    for (const [p, t] of [[a, uv[0]], [b, uv[1]], [c, uv[2]]]) {
+      this.positions.push(p[0], p[1], p[2]);
+      this.normals.push(nx, ny, nz);
+      this.uvs.push(t[0], t[1]);
+      this.colors.push(color[0], color[1], color[2]);
+    }
+    this.triangles++;
+  }
+  quad(a, b, c, d, color = [1, 1, 1], uvScale = 2.5) {
+    const du = Math.hypot(b[0] - a[0], b[2] - a[2]) / uvScale;
+    const dv = Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]) / uvScale;
+    this.tri(a, b, c, color, [[0, 0], [du, 0], [du, dv]]);
+    this.tri(a, c, d, color, [[0, 0], [du, dv], [0, dv]]);
+  }
+  geometry() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.normals, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uvs, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
+    g.computeBoundingSphere();
+    return g;
+  }
+  mesh(material, cast = true, receive = true) {
+    const m = new THREE.Mesh(this.geometry(), material);
+    m.castShadow = cast;
+    m.receiveShadow = receive;
+    return m;
+  }
 }
 
-function boxMesh(w, h, d, material, uvScale = 1.8) {
-  const g = boxWorldUV(new THREE.BoxGeometry(w, h, d), uvScale);
-  return preparar(new THREE.Mesh(g, material));
+function transformYaw(x, y, z, cx, cy, cz, yaw) {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  return [cx + x * c + z * s, cy + y, cz - x * s + z * c];
 }
 
-function createGableRoofGeometry(width, depth, height) {
-  const w = width / 2, d = depth / 2;
-  const vertices = new Float32Array([
-    -w, 0, -d,  w, 0, -d,  0, height, -d,
-    -w, 0, d,   w, 0, d,   0, height, d
-  ]);
-  const indices = [
-    0, 3, 5, 0, 5, 2,
-    1, 2, 5, 1, 5, 4,
-    0, 2, 1,
-    3, 4, 5
+function addBox(builder, cx, cy, cz, w, h, d, yaw = 0, color = [1, 1, 1], uvScale = 2.5) {
+  const x = w / 2, y = h / 2, z = d / 2;
+  const P = (lx, ly, lz) => transformYaw(lx, ly, lz, cx, cy, cz, yaw);
+  const faces = [
+    [[x, -y, -z], [x, -y, z], [x, y, z], [x, y, -z]],
+    [[-x, -y, z], [-x, -y, -z], [-x, y, -z], [-x, y, z]],
+    [[-x, y, -z], [x, y, -z], [x, y, z], [-x, y, z]],
+    [[-x, -y, z], [x, -y, z], [x, -y, -z], [-x, -y, -z]],
+    [[x, -y, z], [-x, -y, z], [-x, y, z], [x, y, z]],
+    [[-x, -y, -z], [x, -y, -z], [x, y, -z], [-x, y, -z]]
   ];
-  const uv = new Float32Array([
-    0, 0, width / 2, 0, width / 4, height / 2,
-    0, depth / 2, width / 2, depth / 2, width / 4, depth / 2 + height / 2
+  for (const f of faces) builder.quad(P(...f[0]), P(...f[1]), P(...f[2]), P(...f[3]), color, uvScale);
+}
+
+export class CollisionWorld {
+  constructor(cell = 10) {
+    this.cell = cell;
+    this.cells = new Map();
+    this.shapes = [];
+  }
+  key(ix, iz) { return ix + ',' + iz; }
+  insert(shape) {
+    shape.id = this.shapes.length;
+    this.shapes.push(shape);
+    let minX, maxX, minZ, maxZ;
+    if (shape.type === 'poly') {
+      const b = bboxOf(shape.points);
+      minX = b.minX; maxX = b.maxX; minZ = b.minZ; maxZ = b.maxZ;
+    } else if (shape.type === 'segment') {
+      minX = Math.min(shape.x1, shape.x2) - shape.r; maxX = Math.max(shape.x1, shape.x2) + shape.r;
+      minZ = Math.min(shape.z1, shape.z2) - shape.r; maxZ = Math.max(shape.z1, shape.z2) + shape.r;
+    } else {
+      minX = shape.x - shape.r; maxX = shape.x + shape.r; minZ = shape.z - shape.r; maxZ = shape.z + shape.r;
+    }
+    shape.bbox = { minX, maxX, minZ, maxZ };
+    const ix0 = Math.floor(minX / this.cell), ix1 = Math.floor(maxX / this.cell);
+    const iz0 = Math.floor(minZ / this.cell), iz1 = Math.floor(maxZ / this.cell);
+    for (let ix = ix0; ix <= ix1; ix++) for (let iz = iz0; iz <= iz1; iz++) {
+      const k = this.key(ix, iz);
+      if (!this.cells.has(k)) this.cells.set(k, []);
+      this.cells.get(k).push(shape.id);
+    }
+  }
+  addPolygon(points) { this.insert({ type: 'poly', points }); }
+  addSegment(x1, z1, x2, z2, r) { this.insert({ type: 'segment', x1, z1, x2, z2, r }); }
+  addCircle(x, z, r) { this.insert({ type: 'circle', x, z, r }); }
+  blocked(x, z, radius) {
+    const ix0 = Math.floor((x - radius) / this.cell), ix1 = Math.floor((x + radius) / this.cell);
+    const iz0 = Math.floor((z - radius) / this.cell), iz1 = Math.floor((z + radius) / this.cell);
+    const seen = new Set();
+    for (let ix = ix0; ix <= ix1; ix++) for (let iz = iz0; iz <= iz1; iz++) {
+      const list = this.cells.get(this.key(ix, iz));
+      if (!list) continue;
+      for (const id of list) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const s = this.shapes[id];
+        if (s.type === 'poly') {
+          if (pointInPolygon(x, z, s.points)) return true;
+          for (let i = 0; i < s.points.length; i++) {
+            const a = s.points[i], b = s.points[(i + 1) % s.points.length];
+            if (distancePointSegment2(x, z, a[0], a[1], b[0], b[1]) < radius) return true;
+          }
+        } else if (s.type === 'segment') {
+          if (distancePointSegment2(x, z, s.x1, s.z1, s.x2, s.z2) < s.r + radius) return true;
+        } else {
+          const rr = s.r + radius;
+          const dx = x - s.x, dz = z - s.z;
+          if (dx * dx + dz * dz < rr * rr) return true;
+        }
+      }
+    }
+    return false;
+  }
+}
+
+function distPointLine(px, pz, ax, az, bx, bz) {
+  const dx = bx - ax, dz = bz - az;
+  const l = Math.hypot(dx, dz) || 1;
+  return Math.abs((px - ax) * dz - (pz - az) * dx) / l;
+}
+
+function cleanPolygon(input) {
+  let pts = input.map((p) => [Number(p[0]), Number(p[1])]);
+  if (pts.length > 1 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.02) pts.pop();
+  for (let pass = 0; pass < 2; pass++) {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length];
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.05) out.push(p);
+    }
+    pts = out;
+    const simplified = [];
+    for (let i = 0; i < pts.length; i++) {
+      const prev = pts[(i - 1 + pts.length) % pts.length];
+      const p = pts[i];
+      const next = pts[(i + 1) % pts.length];
+      if (distPointLine(p[0], p[1], prev[0], prev[1], next[0], next[1]) > 0.12) simplified.push(p);
+    }
+    if (simplified.length >= 3) pts = simplified;
+  }
+  if (pts.length < 3 || Math.abs(polygonArea(pts)) < 4) return null;
+  return pts;
+}
+
+function outwardNormal(a, b, c) {
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const len = Math.hypot(dx, dz) || 1;
+  let nx = -dz / len, nz = dx / len;
+  const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+  const d1 = Math.hypot(mx + nx - c[0], mz + nz - c[1]);
+  const d2 = Math.hypot(mx - nx - c[0], mz - nz - c[1]);
+  if (d2 > d1) { nx = -nx; nz = -nz; }
+  return [nx, nz];
+}
+
+function extrudeFootprint(builder, pts, baseY, height, color) {
+  const c = centroid(pts);
+  const bottom = baseY - 1.35;
+  const top = baseY + height;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    builder.quad(
+      [a[0], bottom, a[1]],
+      [b[0], bottom, b[1]],
+      [b[0], top, b[1]],
+      [a[0], top, a[1]],
+      color,
+      2.7
+    );
+  }
+  return top;
+}
+
+function roofFootprint(builder, pts, eaveY, color, seed = 0) {
+  const c = centroid(pts);
+  let best = 0, ux = 1, uz = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (l > best) { best = l; ux = (b[0] - a[0]) / l; uz = (b[1] - a[1]) / l; }
+  }
+  const vx = -uz, vz = ux;
+  let maxV = 1;
+  const coords = pts.map((p) => {
+    const dx = p[0] - c[0], dz = p[1] - c[1];
+    const u = dx * ux + dz * uz;
+    const v = dx * vx + dz * vz;
+    maxV = Math.max(maxV, Math.abs(v));
+    return [u, v];
+  });
+  const roofH = clamp(maxV * 0.34 + 0.55, 0.9, 3.4) * (0.88 + hash2i(seed, 17) * 0.25);
+  const upper = coords.map(([u, v]) => [
+    c[0] + ux * u + vx * v * 0.035,
+    eaveY + roofH,
+    c[1] + uz * u + vz * v * 0.035
   ]);
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length;
+    const a = pts[i], b = pts[j];
+    builder.quad(
+      [a[0], eaveY, a[1]],
+      [b[0], eaveY, b[1]],
+      upper[j],
+      upper[i],
+      color,
+      2.2
+    );
+  }
+}
+
+function triangulateHorizontal(pts, yOrFn, color, builder, uvScale = 3) {
+  const contour = pts.map((p) => new THREE.Vector2(p[0], p[1]));
+  const tris = THREE.ShapeUtils.triangulateShape(contour, []);
+  const P = pts.map((p) => {
+    const y = typeof yOrFn === 'function' ? yOrFn(p[0], p[1]) : yOrFn;
+    return [p[0], y, p[1]];
+  });
+  for (const t of tris) {
+    builder.tri(P[t[0]], P[t[1]], P[t[2]], color, [
+      [P[t[0]][0] / uvScale, P[t[0]][2] / uvScale],
+      [P[t[1]][0] / uvScale, P[t[1]][2] / uvScale],
+      [P[t[2]][0] / uvScale, P[t[2]][2] / uvScale]
+    ]);
+  }
+}
+
+function buildingRecord(v, index) {
+  const p = cleanPolygon(v.p);
+  if (!p) return null;
+  const b = bboxOf(p);
+  const c = centroid(p);
+  const area = Math.abs(polygonArea(p));
+  let plantas = v.plantas > 0 ? v.plantas : 2;
+  const originalPlantas = plantas;
+  if (v.moderno && plantas > 3) plantas = 3;
+  if (!v.moderno && plantas > 4) plantas = 4;
+  return { p, bbox: b, center: c, area, plantas, originalPlantas, moderno: !!v.moderno, index };
+}
+
+function overlapCentroid(rec, poly, margin = 2) {
+  const b = bboxOf(poly);
+  return rec.center[0] > b.minX - margin && rec.center[0] < b.maxX + margin && rec.center[1] > b.minZ - margin && rec.center[1] < b.maxZ + margin;
+}
+
+function prepareBuildings(mapa) {
+  const records = [];
+  for (let i = 0; i < mapa.casas.length; i++) {
+    const r = buildingRecord(mapa.casas[i], i);
+    if (r) records.push(r);
+  }
+  let cathedral = null, castle = null;
+  for (const r of records) {
+    const dc = Math.hypot(r.center[0] - CATEDRAL_XY[0], r.center[1] - CATEDRAL_XY[1]);
+    const dk = Math.hypot(r.center[0] - CASTILLO_XY[0], r.center[1] - CASTILLO_XY[1]);
+    if (dc < 45 && r.area > 1200 && (!cathedral || r.area > cathedral.area)) cathedral = r;
+    if (dk < 35 && r.area > 900 && (!castle || r.area > castle.area)) castle = r;
+  }
+  const churchWays = mapa.singulares.filter((s) => /iglesia|ermita/i.test(s.n || '') && s.p.length >= 5)
+    .map((s) => ({ ...s, clean: cleanPolygon(s.p) }))
+    .filter((s) => s.clean);
+  const excluded = new Set();
+  if (cathedral) excluded.add(cathedral.index);
+  if (castle) excluded.add(castle.index);
+  for (const r of records) {
+    for (const ch of churchWays) {
+      if (overlapCentroid(r, ch.clean, 3)) { excluded.add(r.index); break; }
+    }
+    const db = Math.hypot(r.center[0] - PUENTE_XY[0], r.center[1] - PUENTE_XY[1]);
+    if (db < 28) excluded.add(r.index);
+  }
+  return { records: records.filter((r) => !excluded.has(r.index)), cathedral, castle, churchWays, excludedCount: excluded.size };
+}
+
+function flattenUnderBuildings(terreno, records) {
+  let changed = 0;
+  for (const r of records) {
+    const base = r.baseY;
+    const ix0 = Math.floor((r.bbox.minX - terreno.x0) / terreno.q) - 1;
+    const ix1 = Math.ceil((r.bbox.maxX - terreno.x0) / terreno.q) + 1;
+    const iz0 = Math.floor((r.bbox.minZ - terreno.z0) / terreno.q) - 1;
+    const iz1 = Math.ceil((r.bbox.maxZ - terreno.z0) / terreno.q) + 1;
+    for (let iz = iz0; iz <= iz1; iz++) for (let ix = ix0; ix <= ix1; ix++) {
+      if (ix < 0 || ix >= terreno.w || iz < 0 || iz >= terreno.h) continue;
+      const x = terreno.x0 + ix * terreno.q, z = terreno.z0 + iz * terreno.q;
+      if (!pointInPolygon(x, z, r.p)) continue;
+      const k = iz * terreno.w + ix;
+      const target = base - 0.06;
+      if (terreno.heights[k] > target) { terreno.heights[k] = target; changed++; }
+    }
+  }
+  return changed;
+}
+
+function createTerrain(scene, mats, terreno, mapa, records) {
+  const density = new Map();
+  for (const r of records) {
+    const k = Math.floor(r.center[0] / 50) + ',' + Math.floor(r.center[1] / 50);
+    density.set(k, (density.get(k) || 0) + 1);
+  }
+  const urbanNear = (x, z) => {
+    const ix = Math.floor(x / 50), iz = Math.floor(z / 50);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (density.has((ix + a) + ',' + (iz + b))) return true;
+    return false;
+  };
+
+  const green = [];
+  for (const v of mapa.verde) {
+    const p = cleanPolygon(v.p);
+    if (p && Math.abs(polygonArea(p)) > 80) green.push({ p, bbox: bboxOf(p) });
+  }
+  const greenMask = new Uint8Array(terreno.w * terreno.h);
+  for (const g of green) {
+    const ix0 = Math.max(0, Math.floor((g.bbox.minX - terreno.x0) / terreno.q));
+    const ix1 = Math.min(terreno.w - 1, Math.ceil((g.bbox.maxX - terreno.x0) / terreno.q));
+    const iz0 = Math.max(0, Math.floor((g.bbox.minZ - terreno.z0) / terreno.q));
+    const iz1 = Math.min(terreno.h - 1, Math.ceil((g.bbox.maxZ - terreno.z0) / terreno.q));
+    for (let iz = iz0; iz <= iz1; iz++) for (let ix = ix0; ix <= ix1; ix++) {
+      const x = terreno.x0 + ix * terreno.q, z = terreno.z0 + iz * terreno.q;
+      if (pointInPolygon(x, z, g.p)) greenMask[iz * terreno.w + ix] = 1;
+    }
+  }
+
+  const positions = [], colors = [], uvs = [], indices = [];
+  for (let iz = 0; iz < terreno.h; iz++) {
+    const z = terreno.z0 + iz * terreno.q;
+    for (let ix = 0; ix < terreno.w; ix++) {
+      const x = terreno.x0 + ix * terreno.q;
+      const y = terreno.raw(ix, iz);
+      positions.push(x, y, z);
+      uvs.push(x / 9, z / 9);
+      const n = hash2i(ix, iz, SEMILLA + 500) * 0.16;
+      let col;
+      const k = iz * terreno.w + ix;
+      const field = hash2i(Math.floor((x + 900) / 85), Math.floor((z + 900) / 85), SEMILLA + 700);
+      if (y < -25.2) col = [0.43 + n, 0.39 + n * 0.7, 0.29 + n * 0.45];
+      else if (greenMask[k]) col = [0.25 + n * 0.4, 0.42 + n, 0.16 + n * 0.3];
+      else if (urbanNear(x, z)) col = [0.53 + n, 0.45 + n * 0.8, 0.31 + n * 0.55];
+      else if (field < 0.42) col = [0.49 + n, 0.40 + n * 0.8, 0.25 + n * 0.5];
+      else col = [0.32 + n * 0.5, 0.45 + n, 0.20 + n * 0.3];
+      colors.push(col[0], col[1], col[2]);
+    }
+  }
+  for (let iz = 0; iz < terreno.h - 1; iz++) for (let ix = 0; ix < terreno.w - 1; ix++) {
+    const a = iz * terreno.w + ix, b = a + 1, c = a + terreno.w, d = c + 1;
+    indices.push(a, c, b, b, c, d);
+  }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   g.setIndex(indices);
   g.computeVertexNormals();
-  return g;
+  const mat = mats.tierra.clone();
+  mat.vertexColors = true;
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return { mesh, greenCount: green.length };
 }
 
-function archGeometry(width, height) {
+function streetWidth(t) {
+  return {
+    pedestrian: 4.2, living_street: 5.2, residential: 5.4, tertiary: 6.4, secondary: 7.2,
+    primary: 8, service: 3.2, footway: 2.2, path: 1.8, track: 3, steps: 2, cycleway: 2.4, unclassified: 4.8
+  }[t] || 3.8;
+}
+
+function createStreets(scene, mats, terreno, mapa) {
+  const builder = new GeometryBuilder();
+  let segments = 0;
+  const R = mapa.radio + 80;
+  for (const way of mapa.calles) {
+    const width = streetWidth(way.t);
+    const tint = way.t === 'pedestrian' || way.t === 'living_street' ? [1.08, 1.05, 0.96] : [0.9, 0.86, 0.78];
+    const cerrada = way.p.length > 5 && Math.hypot(way.p[0][0] - way.p[way.p.length - 1][0], way.p[0][1] - way.p[way.p.length - 1][1]) < 0.15;
+    if (cerrada && (way.t === 'pedestrian' || way.t === 'living_street')) {
+      const plaza = cleanPolygon(way.p);
+      if (plaza && Math.abs(polygonArea(plaza)) > 60 && Math.abs(polygonArea(plaza)) < 12000) {
+        triangulateHorizontal(plaza, (x, z) => terreno.height(x, z) + 0.075, tint, builder, 2.1);
+        continue;
+      }
+    }
+    for (let i = 0; i < way.p.length - 1; i++) {
+      const a = way.p[i], b = way.p[i + 1];
+      const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+      if (Math.abs(mx) > R || Math.abs(mz) > R) continue;
+      const dx = b[0] - a[0], dz = b[1] - a[1];
+      const len = Math.hypot(dx, dz);
+      if (len < 0.2 || len > 180) continue;
+      const nx = -dz / len * width / 2, nz = dx / len * width / 2;
+      const q = [
+        [a[0] + nx, a[1] + nz], [a[0] - nx, a[1] - nz],
+        [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz]
+      ];
+      const P = q.map((p) => [p[0], terreno.height(p[0], p[1]) + 0.065, p[1]]);
+      builder.quad(P[0], P[1], P[2], P[3], tint, 2.1);
+      segments++;
+    }
+  }
+  const mesh = builder.mesh(mats.empedrado, false, true);
+  mesh.renderOrder = 1;
+  scene.add(mesh);
+  return { segments, triangles: builder.triangles };
+}
+
+function createHouses(scene, mats, terreno, records, collision) {
+  const builders = {
+    piedra: new GeometryBuilder(),
+    yeso: new GeometryBuilder(),
+    entramado: new GeometryBuilder(),
+    teja: new GeometryBuilder()
+  };
+  const windows = [];
+  const doors = [];
+  let count = 0, modernCapped = 0;
+  for (const r of records) {
+    const h = r.plantas * 2.8 + 0.6;
+    const seed = Math.floor((r.center[0] + 900) * 13 + (r.center[1] + 900) * 7);
+    const rnd = hash2i(seed, r.index, SEMILLA);
+    const type = rnd < 0.43 ? 'piedra' : (rnd < 0.78 ? 'yeso' : 'entramado');
+    const tone = 0.84 + hash2i(seed, 4, SEMILLA) * 0.28;
+    const warm = 0.95 + hash2i(seed, 8, SEMILLA) * 0.1;
+    const color = type === 'yeso'
+      ? [tone * 1.08, tone * 1.04, tone * 0.92]
+      : [tone * warm, tone * (0.93 + warm * 0.04), tone * (0.86 + hash2i(seed, 9, SEMILLA) * 0.12)];
+    const top = extrudeFootprint(builders[type], r.p, r.baseY, h, color);
+    roofFootprint(builders.teja, r.p, top + 0.03, [0.82 + rnd * 0.28, 0.82 + rnd * 0.2, 0.82 + rnd * 0.15], seed);
+    collision.addPolygon(r.p);
+    count++;
+    if (r.moderno && r.originalPlantas > r.plantas) modernCapped++;
+
+    const c = centroid(r.p);
+    for (let i = 0; i < r.p.length; i++) {
+      const a = r.p[i], b = r.p[(i + 1) % r.p.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (len < 3.8) continue;
+      const nrm = outwardNormal(a, b, c);
+      const slots = Math.floor(len / 4.2);
+      const floors = Math.min(r.plantas, 3);
+      for (let f = 0; f < floors; f++) {
+        for (let s = 0; s < slots; s++) {
+          if (hash2i(seed + i * 31 + s, f * 17, SEMILLA) < 0.42) continue;
+          const t = (s + 0.5) / slots;
+          const x = lerp(a[0], b[0], t) + nrm[0] * 0.055;
+          const z = lerp(a[1], b[1], t) + nrm[1] * 0.055;
+          const y = r.baseY + 1.55 + f * 2.8;
+          if (y < top - 0.8) windows.push({ x, y, z, yaw: Math.atan2(nrm[0], nrm[1]), seed: seed + s * 3 + f });
+        }
+      }
+      if (len > 5 && hash2i(seed, i, SEMILLA + 99) < 0.22 && doors.length < 6500) {
+        const t = 0.28 + hash2i(seed, i + 3, SEMILLA) * 0.44;
+        doors.push({
+          x: lerp(a[0], b[0], t) + nrm[0] * 0.07,
+          y: r.baseY + 1.05,
+          z: lerp(a[1], b[1], t) + nrm[1] * 0.07,
+          yaw: Math.atan2(nrm[0], nrm[1])
+        });
+      }
+    }
+  }
+
+  const meshes = [];
+  for (const [name, builder] of Object.entries(builders)) {
+    if (!builder.triangles) continue;
+    const mesh = builder.mesh(mats[name], true, true);
+    scene.add(mesh);
+    meshes.push({ name, triangles: builder.triangles });
+  }
+
+  const winGeo = new THREE.PlaneGeometry(0.68, 0.88);
+  const winMesh = new THREE.InstancedMesh(winGeo, mats.oscuro, windows.length);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < windows.length; i++) {
+    const w = windows[i];
+    dummy.position.set(w.x, w.y, w.z);
+    dummy.rotation.set(0, w.yaw, 0);
+    const sc = 0.86 + hash2i(w.seed, 1, SEMILLA) * 0.28;
+    dummy.scale.set(sc, sc, 1);
+    dummy.updateMatrix();
+    winMesh.setMatrixAt(i, dummy.matrix);
+  }
+  winMesh.castShadow = false;
+  winMesh.receiveShadow = true;
+  scene.add(winMesh);
+
+  const doorGeo = new THREE.PlaneGeometry(0.95, 2.1);
+  const doorMesh = new THREE.InstancedMesh(doorGeo, mats.madera, doors.length);
+  for (let i = 0; i < doors.length; i++) {
+    const d = doors[i];
+    dummy.position.set(d.x, d.y, d.z);
+    dummy.rotation.set(0, d.yaw, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    doorMesh.setMatrixAt(i, dummy.matrix);
+  }
+  doorMesh.castShadow = false;
+  doorMesh.receiveShadow = true;
+  scene.add(doorMesh);
+
+  return { count, modernCapped, windows: windows.length, doors: doors.length, meshes, triangles: meshes.reduce((a, b) => a + b.triangles, 0) };
+}
+
+function createArchGeometry(width, height) {
   const r = width / 2;
   const straight = Math.max(0.01, height - r);
   const shape = new THREE.Shape();
@@ -78,31 +531,29 @@ function archGeometry(width, height) {
   shape.absarc(0, straight, r, Math.PI, 0, true);
   shape.lineTo(r, 0);
   shape.lineTo(-r, 0);
-  return new THREE.ShapeGeometry(shape, 18);
+  return new THREE.ShapeGeometry(shape, 16);
 }
 
-function createGallonDome(radius, segments = 64, rings = 24) {
-  const positions = [], normals = [], uvs = [], indices = [];
+function createGallonDome(radius, segments = 64, rings = 22) {
+  const positions = [], uvs = [], indices = [];
   for (let y = 0; y <= rings; y++) {
     const phi = (y / rings) * Math.PI * 0.5;
     for (let s = 0; s <= segments; s++) {
       const theta = (s / segments) * Math.PI * 2;
       const lobe = 1 + 0.12 * Math.cos(theta * 16) * Math.sin(phi);
       const rr = radius * Math.sin(phi) * lobe;
-      const yy = radius * 1.13 * Math.cos(phi);
+      const yy = radius * 1.12 * Math.cos(phi);
       positions.push(Math.cos(theta) * rr, yy, Math.sin(theta) * rr);
-      normals.push(Math.cos(theta), 0.6, Math.sin(theta));
-      uvs.push(s / segments * 4, y / rings * 2.2);
+      uvs.push(s / segments * 5, y / rings * 2.4);
     }
   }
   for (let y = 0; y < rings; y++) for (let s = 0; s < segments; s++) {
     const a = y * (segments + 1) + s;
     const b = a + segments + 1;
-    indices.push(a, b, a + 1, b, b + 1, a + 1);
+    indices.push(a, a + 1, b, b, a + 1, b + 1);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   g.setIndex(indices);
   g.computeVertexNormals();
@@ -116,716 +567,419 @@ function addMesh(scene, mesh, x, y, z, ry = 0) {
   return mesh;
 }
 
-function addBox(scene, colliders, material, x, z, w, h, d, baseY, ry = 0, collide = true) {
-  const mesh = boxMesh(w, h, d, material);
-  mesh.position.set(x, baseY + h / 2, z);
-  mesh.rotation.y = ry;
+function buildCathedral(scene, mats, rec, collision) {
+  const builder = new GeometryBuilder();
+  const base = rec.baseY - 0.1;
+  const top = extrudeFootprint(builder, rec.p, base, 13.8, [1.08, 1.03, 0.92]);
+  roofFootprint(builder, rec.p, top + 0.02, [0.95, 0.9, 0.82], 777);
+  const cx = -392.8, cz = 264.5;
+  const b = rec.bbox;
+  const towerX = b.maxX - 11, towerZ = b.minZ + 11;
+  addBox(builder, towerX, base + 15, towerZ, 10.5, 30, 10.5, 0, [0.98, 0.94, 0.86], 2.2);
+  addBox(builder, towerX, base + 30.8, towerZ, 11.5, 1.5, 11.5, 0, [0.9, 0.86, 0.78], 2.2);
+  for (const dx of [-4.2, 4.2]) for (const dz of [-4.2, 4.2]) addBox(builder, towerX + dx, base + 32.3, towerZ + dz, 1.3, 2.3, 1.3, 0, [0.9, 0.86, 0.78], 1.5);
+  const mesh = builder.mesh(mats.silleria, true, true);
   scene.add(mesh);
-  if (collide) addColliderBox(colliders, x, z, w + Math.abs(Math.sin(ry)) * d, d + Math.abs(Math.sin(ry)) * w, 0.05);
-  return mesh;
+
+  const drumY = base + 16.3;
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(8.4, 8.7, 6.4, 32, 1, false), mats.silleria);
+  drum.position.set(cx, drumY + 3.2, cz);
+  drum.castShadow = drum.receiveShadow = true;
+  scene.add(drum);
+
+  const archGeo = createArchGeometry(1.35, 3.0);
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2;
+    const nx = Math.cos(a), nz = Math.sin(a);
+    const w = new THREE.Mesh(archGeo, mats.oscuro);
+    w.position.set(cx + nx * 8.48, drumY + 1.2, cz + nz * 8.48);
+    w.rotation.y = Math.atan2(nx, nz);
+    scene.add(w);
+  }
+
+  const dome = new THREE.Mesh(createGallonDome(9.1), mats.escamas);
+  dome.position.set(cx, drumY + 6.25, cz);
+  dome.castShadow = dome.receiveShadow = true;
+  scene.add(dome);
+  const baseCimborrio = new THREE.Mesh(new THREE.CircleGeometry(9.05, 48), mats.silleria);
+  baseCimborrio.rotation.x = -Math.PI / 2;
+  baseCimborrio.position.set(cx, drumY + 6.22, cz);
+  baseCimborrio.receiveShadow = true;
+  scene.add(baseCimborrio);
+  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.65, 2.2, 12), mats.silleria);
+  lantern.position.set(cx, drumY + 16.2, cz);
+  lantern.castShadow = true;
+  scene.add(lantern);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(1.8, 2.1, 12), mats.escamas);
+  cap.position.set(cx, drumY + 18.1, cz);
+  cap.castShadow = true;
+  scene.add(cap);
+
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const tx = cx + sx * 8.2, tz = cz + sz * 8.2;
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.45, 5.2, 10), mats.silleria);
+    t.position.set(tx, drumY + 4.7, tz);
+    t.castShadow = t.receiveShadow = true;
+    scene.add(t);
+    const c = new THREE.Mesh(new THREE.ConeGeometry(1.45, 2.2, 10), mats.escamas);
+    c.position.set(tx, drumY + 8.35, tz);
+    c.castShadow = true;
+    scene.add(c);
+  }
+
+  collision.addPolygon(rec.p);
+  collision.addCircle(towerX, towerZ, 6.2);
+  return { triangles: builder.triangles, center: [cx, cz], top: drumY + 18 };
 }
 
-function createTerrain(scene, mats) {
-  const minX = -125, maxX = 125, minZ = -108, maxZ = 96;
-  const nx = 112, nz = 96;
-  const positions = [], colors = [], uvs = [], indices = [];
-  for (let iz = 0; iz <= nz; iz++) {
-    const z = lerp(minZ, maxZ, iz / nz);
-    for (let ix = 0; ix <= nx; ix++) {
-      const x = lerp(minX, maxX, ix / nx);
-      const y = terrainHeight(x, z);
-      positions.push(x, y, z);
-      uvs.push((x - minX) / 8, (z - minZ) / 8);
-      const channel = Math.exp(-Math.pow((z - 47) / 17, 2));
-      const urbano = x > -62 && x < 62 && z > -82 && z < 8;
-      let c;
-      if (channel > 0.55) c = [0.38, 0.30, 0.20];
-      else if (urbano) c = [0.58, 0.52, 0.36];
-      else c = [0.36, 0.48, 0.22];
-      const shade = 0.88 + (clamp(y + 2, 0, 14) / 14) * 0.2;
-      colors.push(c[0] * shade, c[1] * shade, c[2] * shade);
+function wallSegment(builder, collision, ax, az, bx, bz, terrain, height, thickness, color, merlons = true, skipCollision = false) {
+  const dx = bx - ax, dz = bz - az;
+  const len = Math.hypot(dx, dz);
+  if (len < 0.4) return;
+  const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+  const yaw = -Math.atan2(dz, dx);
+  const base = Math.min(terrain.height(ax, az), terrain.height(bx, bz), terrain.height(mx, mz)) - 0.45;
+  addBox(builder, mx, base + height / 2, mz, len + 0.18, height, thickness, yaw, color, 2.3);
+  if (merlons) {
+    const n = Math.max(1, Math.floor(len / 3.4));
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n;
+      const x = lerp(ax, bx, t), z = lerp(az, bz, t);
+      addBox(builder, x, base + height + 0.38, z, 1.05, 0.76, thickness * 0.72, yaw, color, 1.4);
     }
   }
-  for (let iz = 0; iz < nz; iz++) for (let ix = 0; ix < nx; ix++) {
-    const a = iz * (nx + 1) + ix;
-    const b = a + nx + 1;
-    indices.push(a, b, a + 1, b, b + 1, a + 1);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  g.setIndex(indices);
-  g.computeVertexNormals();
-  const mat = mats.tierra.clone();
-  mat.vertexColors = true;
-  const mesh = new THREE.Mesh(g, mat);
-  mesh.receiveShadow = true;
-  scene.add(mesh);
-  return mesh;
+  if (!skipCollision) collision.addSegment(ax, az, bx, bz, thickness / 2);
 }
 
-function createRibbon(scene, points, width, material, lift = 0.028) {
-  const positions = [], uvs = [], indices = [];
-  let dist = 0;
-  for (let i = 0; i < points.length; i++) {
-    const [x, z] = points[i];
-    const [px, pz] = points[Math.max(0, i - 1)];
-    const [nx, nz] = points[Math.min(points.length - 1, i + 1)];
-    const tx = nx - px, tz = nz - pz;
-    const len = Math.hypot(tx, tz) || 1;
-    const ox = -tz / len * width / 2, oz = tx / len * width / 2;
-    if (i > 0) dist += Math.hypot(x - points[i - 1][0], z - points[i - 1][1]);
-    for (const side of [-1, 1]) {
-      const xx = x + ox * side, zz = z + oz * side;
-      positions.push(xx, terrainHeight(xx, zz) + lift, zz);
-      uvs.push((side * 0.5 + 0.5) * width / 2.2, dist / 2.2);
+function buildCastle(scene, mats, terrain, rec, collision) {
+  const builder = new GeometryBuilder();
+  const pts = rec.p;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    wallSegment(builder, collision, a[0], a[1], b[0], b[1], terrain, 7.2, 3.0, [1.04, 0.98, 0.88], true);
+  }
+  const bb = rec.bbox;
+  const corners = [
+    [bb.minX + 4, bb.minZ + 4], [bb.maxX - 4, bb.minZ + 5],
+    [bb.minX + 5, bb.maxZ - 5], [bb.maxX - 5, bb.maxZ - 4]
+  ];
+  for (const [x, z] of corners) {
+    const base = terrain.height(x, z) - 0.3;
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.8, 11.5, 10), mats.silleria);
+    tower.position.set(x, base + 5.75, z);
+    tower.castShadow = tower.receiveShadow = true;
+    scene.add(tower);
+    collision.addCircle(x, z, 4.8);
+    for (let k = 0; k < 8; k++) {
+      const a = k / 8 * Math.PI * 2;
+      addBox(builder, x + Math.cos(a) * 3.9, base + 11.9, z + Math.sin(a) * 3.9, 1.1, 1.1, 0.8, -a, [0.96, 0.9, 0.8], 1.5);
     }
   }
-  for (let i = 0; i < points.length - 1; i++) {
-    const a = i * 2;
-    indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  g.setIndex(indices);
-  g.computeVertexNormals();
-  const mesh = new THREE.Mesh(g, material);
-  mesh.receiveShadow = true;
+  const keepX = (bb.minX + bb.maxX) / 2 + 4, keepZ = (bb.minZ + bb.maxZ) / 2;
+  const keepBase = terrain.height(keepX, keepZ) - 0.2;
+  addBox(builder, keepX, keepBase + 6, keepZ, 18, 12, 13, -0.12, [0.92, 0.87, 0.78], 2.2);
+  addBox(builder, keepX, keepBase + 12.7, keepZ, 19, 1.4, 14, -0.12, [0.88, 0.82, 0.72], 2.2);
+  const mesh = builder.mesh(mats.silleria, true, true);
   scene.add(mesh);
-  return mesh;
+  collision.addPolygon(rec.p);
+  return { triangles: builder.triangles, center: [(bb.minX + bb.maxX) / 2, (bb.minZ + bb.maxZ) / 2] };
 }
 
-function createPlaza(scene, cx, cz, w, d, material, lift = 0.028) {
-  const nx = 18, nz = 14;
-  const positions = [], uvs = [], indices = [];
-  for (let iz = 0; iz <= nz; iz++) for (let ix = 0; ix <= nx; ix++) {
-    const x = cx + (ix / nx - 0.5) * w;
-    const z = cz + (iz / nz - 0.5) * d;
-    positions.push(x, terrainHeight(x, z) + lift, z);
-    uvs.push(ix / nx * w / 2.4, iz / nz * d / 2.4);
+function buildCityWalls(scene, mats, terrain, mapa, collision) {
+  const builder = new GeometryBuilder();
+  const gates = [
+    [151, 130, 11], [-356, 324, 9], [-17, -226, 9], [106, -321, 9], [258, -13, 9], [668, 20, 9]
+  ];
+  const done = new Set();
+  let segments = 0, walls = 0;
+  for (const w of mapa.murallas) {
+    if (!/muralla/i.test(w.n || '')) continue;
+    walls++;
+    for (let i = 0; i < w.p.length - 1; i++) {
+      const a = w.p[i], b = w.p[i + 1];
+      const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+      if (Math.abs(mx) > mapa.radio + 30 || Math.abs(mz) > mapa.radio + 30) continue;
+      const key = [Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1])].sort().join(',');
+      if (done.has(key)) continue;
+      done.add(key);
+      let gate = false;
+      for (const g of gates) if (Math.hypot(mx - g[0], mz - g[1]) < g[2]) gate = true;
+      if (gate) continue;
+      wallSegment(builder, collision, a[0], a[1], b[0], b[1], terrain, 5.4, 2.25, [0.92, 0.88, 0.8], true);
+      segments++;
+    }
   }
-  for (let iz = 0; iz < nz; iz++) for (let ix = 0; ix < nx; ix++) {
-    const a = iz * (nx + 1) + ix, b = a + nx + 1;
-    indices.push(a, b, a + 1, b, b + 1, a + 1);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  g.setIndex(indices);
-  g.computeVertexNormals();
-  const mesh = new THREE.Mesh(g, material);
-  mesh.receiveShadow = true;
+  const mesh = builder.mesh(mats.silleria, true, true);
   scene.add(mesh);
+  return { walls, segments, triangles: builder.triangles };
 }
 
-function buildBridge(scene, mats, colliders) {
-  const L = PUENTE_Z1 - PUENTE_Z0;
+function buildChurches(scene, mats, terrain, churchWays, collision) {
+  const builder = new GeometryBuilder();
+  const roof = new GeometryBuilder();
+  const names = [];
+  for (const ch of churchWays) {
+    const c = centroid(ch.clean);
+    if (Math.abs(c[0]) > 730 || Math.abs(c[1]) > 730) continue;
+    const base = terrain.minInPolygon(ch.clean) - 0.05;
+    const top = extrudeFootprint(builder, ch.clean, base, 7.4, [1.04, 1.0, 0.9]);
+    roofFootprint(roof, ch.clean, top + 0.02, [0.9, 0.86, 0.78], names.length + 31);
+    const bb = bboxOf(ch.clean);
+    const tx = bb.minX + 2.8, tz = bb.minZ + 2.8;
+    const tb = terrain.height(tx, tz) - 0.25;
+    addBox(builder, tx, tb + 7.1, tz, 5.2, 14.2, 5.2, 0, [0.96, 0.92, 0.84], 2.2);
+    addBox(builder, tx, tb + 14.8, tz, 5.8, 1.1, 5.8, 0, [0.88, 0.84, 0.76], 2.2);
+    const apseX = bb.maxX - 1.5, apseZ = (bb.minZ + bb.maxZ) / 2;
+    const apse = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.2, 6.4, 12, 1, false, 0, Math.PI), mats.piedra);
+    apse.position.set(apseX, base + 3.2, apseZ);
+    apse.rotation.y = Math.PI / 2;
+    apse.castShadow = apse.receiveShadow = true;
+    scene.add(apse);
+    collision.addPolygon(ch.clean);
+    collision.addCircle(tx, tz, 3.2);
+    names.push(ch.n);
+  }
+  const mesh = builder.mesh(mats.piedra, true, true);
+  const roofMesh = roof.mesh(mats.teja, true, true);
+  scene.add(mesh, roofMesh);
+  return { names, count: names.length, triangles: builder.triangles + roof.triangles };
+}
+
+function bridgeDeckY(z, z0, z1) {
+  const t = clamp((z - z0) / (z1 - z0), 0, 1);
+  return lerp(-19.35, -19.0, t) + Math.sin(t * Math.PI) * 0.72;
+}
+
+function buildBridge(scene, mats, mapa, collision, terrain) {
+  const src = mapa.singulares.find((s) => s.n === 'Puente de Piedra' && s.p.length > 80);
+  if (!src) throw new Error('OSM no trae la geometría del Puente de Piedra');
+  let pts = src.p.slice();
+  if (Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.1) pts.pop();
+  const bb = bboxOf(pts);
+  const z0 = bb.minZ, z1 = bb.maxZ;
+  const deckYAt = (z) => bridgeDeckY(z, z0, z1);
+
+  const deckBuilder = new GeometryBuilder();
+  triangulateHorizontal(pts, (x, z) => deckYAt(z) + 0.08, [1.05, 1.02, 0.95], deckBuilder, 2.1);
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    deckBuilder.quad(
+      [a[0], deckYAt(a[1]) - 0.58, a[1]],
+      [b[0], deckYAt(b[1]) - 0.58, b[1]],
+      [b[0], deckYAt(b[1]) + 0.07, b[1]],
+      [a[0], deckYAt(a[1]) + 0.07, a[1]],
+      [0.9, 0.86, 0.78], 2.1
+    );
+  }
+  const deck = deckBuilder.mesh(mats.empedrado, true, true);
+  scene.add(deck);
+
+  const L = z1 - z0;
+  const centerX = (bb.minX + bb.maxX) / 2;
+  const bottomAbsAt = (z) => Math.min(terrain.height(centerX, z) - 0.5, deckYAt(z) - 0.72);
+  const bottomSamples = [];
+  for (let i = 0; i <= 32; i++) bottomSamples.push(bottomAbsAt(z0 + L * i / 32));
+  const bottom = Math.min(...bottomSamples) - 0.12;
+  const topRel = Math.max(...pts.map((p) => deckYAt(p[1]))) - bottom + 0.18;
   const shape = new THREE.Shape();
-  shape.moveTo(0, 0.0);
-  shape.lineTo(L, 0.0);
-  shape.lineTo(L, PUENTE_Y);
-  shape.lineTo(0, PUENTE_Y);
-  shape.lineTo(0, 0.0);
-
-  const archCount = 9;
+  shape.moveTo(0, bottomSamples[0] - bottom);
+  for (let i = 1; i <= 32; i++) shape.lineTo(L * i / 32, bottomSamples[i] - bottom);
+  shape.lineTo(L, topRel);
+  shape.lineTo(0, topRel);
+  shape.lineTo(0, bottomSamples[0] - bottom);
+  const archCount = 16;
   for (let i = 0; i < archCount; i++) {
-    const cx = 7 + i * ((L - 14) / (archCount - 1));
-    const r = 2.35;
-    const spring = 2.0;
+    const bay = L / archCount;
+    const cx = (i + 0.5) * bay;
+    const zc = z0 + cx;
+    const localBottom = bottomAbsAt(zc) - bottom;
+    const spring = AGUA_Y - 3.55 - bottom;
+    const apex = Math.min(deckYAt(zc) - 1.25 - bottom, topRel - 0.85);
+    if (apex < spring + 1.2 || localBottom > spring - 0.25) continue;
+    const r = bay * 0.39;
     const hole = new THREE.Path();
-    hole.moveTo(cx - r, 0.18);
+    hole.moveTo(cx - r, localBottom + 0.05);
     hole.lineTo(cx - r, spring);
-    hole.quadraticCurveTo(cx - r * 0.92, spring + 2.55, cx, spring + 2.95);
-    hole.quadraticCurveTo(cx + r * 0.92, spring + 2.55, cx + r, spring);
-    hole.lineTo(cx + r, 0.18);
-    hole.lineTo(cx - r, 0.18);
+    hole.quadraticCurveTo(cx - r * 0.96, spring + (apex - spring) * 0.92, cx, apex);
+    hole.quadraticCurveTo(cx + r * 0.96, spring + (apex - spring) * 0.92, cx + r, spring);
+    hole.lineTo(cx + r, localBottom + 0.05);
+    hole.lineTo(cx - r, localBottom + 0.05);
     shape.holes.push(hole);
   }
-  const sideGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.34, bevelEnabled: false, curveSegments: 8 });
-  scaleUV(sideGeo, 0.45, 0.45);
+  const sideGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.36, bevelEnabled: false, curveSegments: 8 });
   sideGeo.rotateY(-Math.PI / 2);
-  for (const x of [-3.28, 3.28]) {
-    const side = preparar(new THREE.Mesh(sideGeo, mats.silleria));
-    side.position.set(x, 0, PUENTE_Z0);
+  for (const x of [centerX - 3.65, centerX + 3.65]) {
+    const side = new THREE.Mesh(sideGeo, mats.silleria);
+    side.position.set(x, bottom, z0);
+    side.castShadow = side.receiveShadow = true;
     scene.add(side);
   }
 
-  const deck = boxMesh(6.9, 0.38, L + 1, mats.empedrado, 2.2);
-  deck.position.set(0, PUENTE_Y - 0.19, (PUENTE_Z0 + PUENTE_Z1) / 2);
-  scene.add(deck);
-
-  // Capa superior de empedrado con densidad de UV correcta (las caras de una caja no bastan).
-  const capGeo = scaleUV(new THREE.PlaneGeometry(6.34, L + 0.55, 1, 32), 6.34 / 2.1, (L + 0.55) / 2.1);
-  capGeo.rotateX(-Math.PI / 2);
-  const cap = new THREE.Mesh(capGeo, mats.empedrado);
-  cap.position.set(0, PUENTE_Y + 0.012, (PUENTE_Z0 + PUENTE_Z1) / 2);
-  cap.receiveShadow = true;
-  scene.add(cap);
-
-  for (const x of [-3.18, 3.18]) {
-    const parapet = boxMesh(0.34, 0.72, L + 0.8, mats.silleria, 1.5);
-    parapet.position.set(x, PUENTE_Y + 0.34, (PUENTE_Z0 + PUENTE_Z1) / 2);
-    scene.add(parapet);
+  const fills = new GeometryBuilder();
+  for (const zc of [z0 + 15, z1 - 15]) {
+    const fillBottom = bottomAbsAt(zc) - 0.2;
+    const fillTop = deckYAt(zc) - 0.52;
+    if (fillTop > fillBottom) addBox(fills, centerX, (fillBottom + fillTop) / 2, zc, 7.35, fillTop - fillBottom, 30, 0, [0.82, 0.78, 0.68], 2.1);
   }
+  const fillMesh = fills.mesh(mats.silleria, true, true);
+  scene.add(fillMesh);
 
-  // Tajamares triangulares: geometría instanciada con sección de tres caras.
   const wedgeGeo = new THREE.BufferGeometry();
-  {
-    const h = 2.65;
-    // Triángulo en planta: punta x=-2.1, base x=0 y z=±1.05.
-    const v = [
-      -2.1, 0, 0,   0, 0, -0.78,   0, 0, 0.78,
-      -2.1, h, 0,   0, h, -0.78,   0, h, 0.78
-    ];
-    const idx = [0, 2, 1, 3, 4, 5, 0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4, 2, 0, 3, 2, 3, 5];
-    wedgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-    wedgeGeo.setIndex(idx);
-    wedgeGeo.computeVertexNormals();
-  }
-  const wedges = new THREE.InstancedMesh(wedgeGeo, mats.silleria, 18);
+  const h = 4.3;
+  wedgeGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+    -2.8, 0, 0, 0, 0, -1.0, 0, 0, 1.0,
+    -2.8, h, 0, 0, h, -1.0, 0, h, 1.0
+  ], 3));
+  wedgeGeo.setIndex([0, 2, 1, 3, 4, 5, 0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4, 2, 0, 3, 2, 3, 5]);
+  wedgeGeo.computeVertexNormals();
+  const wedges = new THREE.InstancedMesh(wedgeGeo, mats.silleria, (archCount - 1) * 2);
   const dummy = new THREE.Object3D();
   let wi = 0;
-  for (let i = 0; i < archCount - 1; i++) {
-    const z = PUENTE_Z0 + 7 + (i + 0.5) * ((L - 14) / (archCount - 1));
-    for (const x of [-3.9, 3.9]) {
-      dummy.position.set(x < 0 ? -3.05 : 3.05, 0.15, z);
-      dummy.rotation.set(0, x < 0 ? 0 : Math.PI, 0);
-      dummy.scale.set(1, 1, 1);
+  for (let i = 1; i < archCount; i++) {
+    const z = z0 + i * L / archCount;
+    for (const sideSign of [-1, 1]) {
+      dummy.position.set(centerX + sideSign * 4.0 + (sideSign < 0 ? 2.8 : -2.8), bottom + 0.05, z);
+      dummy.rotation.set(0, sideSign < 0 ? 0 : Math.PI, 0);
       dummy.updateMatrix();
       wedges.setMatrixAt(wi++, dummy.matrix);
     }
   }
-  wedges.count = wi;
   wedges.castShadow = wedges.receiveShadow = true;
   scene.add(wedges);
 
-  // Pretiles actúan como límite de cápsula; el terreno del tablero se trata aparte.
-  addColliderSegment(colliders, -3.05, PUENTE_Z0, -3.05, PUENTE_Z1, 0.28);
-  addColliderSegment(colliders, 3.05, PUENTE_Z0, 3.05, PUENTE_Z1, 0.28);
-}
+  let northIdx = 0;
+  for (let i = 0; i < pts.length; i++) if (pts[i][1] < pts[northIdx][1]) northIdx = i;
+  const east = pts.slice(0, Math.max(1, northIdx - 3));
+  const west = pts.slice(northIdx);
+  const parapet = new GeometryBuilder();
+  for (const line of [east, west]) {
+    for (let i = 0; i < line.length - 1; i++) {
+      const a = line[i], b = line[i + 1];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (len < 0.5) continue;
+      const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+      const yaw = -Math.atan2(b[1] - a[1], b[0] - a[0]);
+      const y = deckYAt(mz) + 0.48;
+      addBox(parapet, mx, y, mz, len + 0.1, 0.82, 0.34, yaw, [0.93, 0.89, 0.8], 1.5);
+      collision.addSegment(a[0], a[1], b[0], b[1], 0.22);
+    }
+  }
+  const parapetMesh = parapet.mesh(mats.silleria, true, true);
+  scene.add(parapetMesh);
 
-function buildWalls(scene, mats, colliders, merlons) {
-  const wallMat = mats.silleria;
-  function wallChunk(x1, z1, x2, z2) {
-    const dx = x2 - x1, dz = z2 - z1;
-    const len = Math.hypot(dx, dz);
-    const pieces = Math.max(1, Math.ceil(len / 12));
-    for (let i = 0; i < pieces; i++) {
-      const t0 = i / pieces, t1 = (i + 1) / pieces;
-      const ax = lerp(x1, x2, t0), az = lerp(z1, z2, t0);
-      const bx = lerp(x1, x2, t1), bz = lerp(z1, z2, t1);
-      const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-      const l = Math.hypot(bx - ax, bz - az) + 0.18;
-      const base = Math.min(terrainHeight(ax, az), terrainHeight(bx, bz)) - 0.65;
-      const h = 7.4;
-      const mesh = boxMesh(l, h, 2.1, wallMat, 1.8);
-      mesh.position.set(mx, base + h / 2, mz);
-      mesh.rotation.y = -Math.atan2(bz - az, bx - ax);
-      scene.add(mesh);
-      const angle = -Math.atan2(bz - az, bx - ax);
-      const count = Math.floor(l / 1.55);
-      for (let j = 0; j < count; j++) {
-        const t = (j + 0.5) / count;
-        merlons.push({ x: lerp(ax, bx, t), y: base + h + 0.38, z: lerp(az, bz, t), ry: angle, s: 1 });
+  const bridge = {
+    points: pts,
+    z0,
+    z1,
+    centerX,
+    deckYAt,
+    isOn(x, z, margin = 0) {
+      if (pointInPolygon(x, z, pts)) return true;
+      if (margin <= 0) return false;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        if (distancePointSegment2(x, z, a[0], a[1], b[0], b[1]) < margin) return true;
       }
+      return false;
     }
-    addColliderSegment(colliders, x1, z1, x2, z2, 1.28);
-  }
-
-  // Recinto comprimido; la puerta sur queda libre entre x -3.8 y 3.8.
-  wallChunk(-58, 4, -4.1, 4);
-  wallChunk(4.1, 4, 58, 4);
-  wallChunk(-58, 4, -58, -72);
-  wallChunk(58, 4, 58, -72);
-  wallChunk(-58, -72, 58, -72);
-
-  const towerPositions = [];
-  for (const x of [-48, -30, -14, 14, 30, 48]) towerPositions.push([x, 4.2]);
-  for (const z of [-12, -30, -50, -68]) {
-    towerPositions.push([-58, z]);
-    towerPositions.push([58, z]);
-  }
-  for (const x of [-42, -20, 2, 24, 46]) towerPositions.push([x, -72]);
-
-  const towerGeo = scaleUV(new THREE.CylinderGeometry(3.0, 3.25, 8.7, 18), 2.4, 2.4);
-  for (const [x, z] of towerPositions) {
-    const base = terrainHeight(x, z) - 0.55;
-    const t = preparar(new THREE.Mesh(towerGeo, wallMat));
-    t.position.set(x, base + 4.35, z);
-    scene.add(t);
-    addColliderCircle(colliders, x, z, 3.35);
-    for (let k = 0; k < 10; k++) {
-      const a = k / 10 * Math.PI * 2;
-      merlons.push({ x: x + Math.cos(a) * 2.65, y: base + 9.05, z: z + Math.sin(a) * 2.65, ry: -a, s: 0.82 });
-    }
-  }
-
-  // Puerta sur: dos cubos y un cuerpo superior que deja paso real.
-  for (const x of [-5.7, 5.7]) {
-    const base = terrainHeight(x, 4) - 0.35;
-    addBox(scene, colliders, wallMat, x, 4, 4.2, 9.3, 4.8, base, 0, true);
-    for (let j = 0; j < 3; j++) merlons.push({ x: x - 1.3 + j * 1.3, y: base + 9.75, z: 4, ry: 0, s: 0.9 });
-  }
-  const lintelBase = terrainHeight(0, 4) + 5.35;
-  const lintel = boxMesh(7.8, 2.4, 4.7, wallMat, 1.8);
-  lintel.position.set(0, lintelBase + 1.2, 4);
-  scene.add(lintel);
-  // Batientes de madera abiertos contra los cubos; el paso queda visualmente libre.
-  for (const side of [-1, 1]) {
-    const leaf = boxMesh(0.22, 4.25, 2.15, mats.madera, 1.2);
-    leaf.position.set(side * 2.75, terrainHeight(0, 4) + 2.15, 2.05);
-    leaf.rotation.y = side * 0.62;
-    scene.add(leaf);
-  }
-}
-
-function buildHouse(scene, mats, colliders, ridgeTiles, x, z, w, d, h, ry, variant, rng) {
-  const base = terrainHeight(x, z) - 0.28;
-  const wallMat = variant % 3 === 0 ? mats.yeso : (variant % 3 === 1 ? mats.piedra : mats.silleria);
-  addBox(scene, colliders, wallMat, x, z, w, h, d, base, ry, true);
-
-  const roofH = 1.25 + rng() * 0.65;
-  const roofGeo = createGableRoofGeometry(w + 0.7, d + 0.8, roofH);
-  const roof = preparar(new THREE.Mesh(roofGeo, mats.teja));
-  roof.position.set(x, base + h - 0.10, z);
-  roof.rotation.y = ry + (variant % 2 ? Math.PI / 2 : 0);
-  scene.add(roof);
-
-  const ridgeAlongX = variant % 2 === 0;
-  const ridgeLen = ridgeAlongX ? d + 0.5 : w + 0.5;
-  const count = Math.floor(ridgeLen / 0.55);
-  for (let i = 0; i < count; i++) {
-    const off = (i - count / 2 + 0.5) * 0.55;
-    const lx = ridgeAlongX ? 0 : off;
-    const lz = ridgeAlongX ? off : 0;
-    const ca = Math.cos(ry), sa = Math.sin(ry);
-    ridgeTiles.push({
-      x: x + lx * ca - lz * sa,
-      y: base + h + roofH + 0.05,
-      z: z + lx * sa + lz * ca,
-      ry: ry + (ridgeAlongX ? Math.PI / 2 : 0)
-    });
-  }
-
-  // Puerta y ventanas oscuras en la cara orientada a la calle (aproximación al eje z).
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.9), mats.madera);
-  door.position.set(x, base + 1.0, z + (z < -18 ? d / 2 + 0.012 : -d / 2 - 0.012));
-  door.rotation.y = z < -18 ? 0 : Math.PI;
-  scene.add(door);
-  const win = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.82), mats.oscuro);
-  win.position.copy(door.position);
-  win.position.x += w * 0.24;
-  win.position.y = base + h * 0.62;
-  win.rotation.copy(door.rotation);
-  scene.add(win);
-
-  // Esquinales y zócalo de sillería rompen la caja perfecta sin cambiar la colisión.
-  const frontSign = z < -18 ? 1 : -1;
-  const facadeZ = z + frontSign * (d / 2 + 0.045);
-  for (const ox of [-w / 2 + 0.16, w / 2 - 0.16]) {
-    const quoin = boxMesh(0.32, h * 0.92, 0.16, mats.silleria, 1.1);
-    quoin.position.set(x + ox, base + h * 0.46, facadeZ);
-    scene.add(quoin);
-  }
-  const plinth = boxMesh(w + 0.12, 0.34, 0.18, mats.silleria, 1.1);
-  plinth.position.set(x, base + 0.18, facadeZ);
-  scene.add(plinth);
-  for (const yy of [win.position.y - 0.5, win.position.y + 0.5]) {
-    const lintel = boxMesh(0.95, 0.11, 0.14, mats.silleria, 1);
-    lintel.position.set(win.position.x, yy, facadeZ + frontSign * 0.025);
-    scene.add(lintel);
-  }
-  const sideWin = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.72), mats.oscuro);
-  sideWin.position.set(x + w / 2 + 0.014, base + h * 0.58, z - d * 0.12);
-  sideWin.rotation.y = Math.PI / 2;
-  scene.add(sideWin);
-
-  if (rng() > 0.45) {
-    const chimney = boxMesh(0.55, 1.2, 0.55, mats.silleria, 1);
-    chimney.position.set(x + w * 0.25, base + h + roofH * 0.65, z - d * 0.12);
-    scene.add(chimney);
-  }
-}
-
-function buildHouses(scene, mats, colliders, ridgeTiles) {
-  const rng = mulberry32(SEMILLA + 300);
-  const spots = [
-    [-11, -3, 8, 7, 4.5, 0.02], [11, -5, 9, 7, 5.0, -0.03],
-    [-13, -13, 9, 8, 5.4, 0.01], [12, -15, 8, 7, 4.3, 0.04],
-    [-12, -24, 8, 7, 4.8, -0.02], [32, -27, 10, 8, 5.7, 0.02],
-    [-13, -34, 9, 7, 5.2, 0.02], [36, -31, 8, 7, 4.6, -0.01],
-    [-11, -44, 8, 7, 4.4, 0.01], [3, -48, 8, 7, 4.7, 0.0],
-    [30, -43, 9, 8, 5.1, 0.0], [35, -55, 8, 7, 4.8, 0.0],
-    [-26, -8, 9, 7, 4.8, 0.0], [-31, -20, 8, 7, 4.5, 0.0],
-    [28, -10, 9, 8, 5.2, 0.0], [34, -23, 8, 7, 4.6, 0.0],
-    [42, -52, 8, 7, 4.7, 0.0], [44, -64, 9, 7, 5.0, 0.0],
-    [45, -37, 8, 7, 4.9, 0.0], [-45, -20, 8, 7, 4.4, 0.0]
-  ];
-  spots.forEach((s, i) => buildHouse(scene, mats, colliders, ridgeTiles, ...s, i, rng));
-}
-
-function buildMinorChurch(scene, mats, colliders) {
-  const x = -25, z = -34;
-  const base = terrainHeight(x, z) - 0.25;
-  addBox(scene, colliders, mats.piedra, x, z, 9.5, 5.4, 14, base, 0, true);
-  const roof = preparar(new THREE.Mesh(createGableRoofGeometry(10.2, 14.8, 2.0), mats.teja));
-  roof.position.set(x, base + 5.4, z);
-  scene.add(roof);
-  const apseGeo = scaleUV(new THREE.CylinderGeometry(3.2, 3.2, 4.9, 20, 1, false, 0, Math.PI), 1.8, 1.8);
-  const apse = preparar(new THREE.Mesh(apseGeo, mats.piedra));
-  apse.position.set(x, base + 2.45, z - 7.0);
-  apse.rotation.y = Math.PI / 2;
-  scene.add(apse);
-  addColliderCircle(colliders, x, z - 7, 3.3);
-  const door = new THREE.Mesh(archGeometry(1.8, 3.0), mats.oscuro);
-  door.position.set(x, base + 0.05, z + 7.04);
-  scene.add(door);
-}
-
-function buildCathedral(scene, mats, colliders) {
-  const cx = 18, cz = -62;
-  const base = terrainHeight(cx, cz) - 0.32;
-
-  // Nave y crucero de planta de cruz latina.
-  addBox(scene, colliders, mats.piedra, cx, cz, 16, 9.2, 28, base, 0, true);
-  addBox(scene, colliders, mats.piedra, cx, cz, 21.5, 8.8, 10.0, base, 0, true);
-
-  const naveRoof = preparar(new THREE.Mesh(createGableRoofGeometry(17.0, 29.0, 2.25), mats.silleria));
-  naveRoof.position.set(cx, base + 9.05, cz);
-  scene.add(naveRoof);
-  const transeptRoof = preparar(new THREE.Mesh(createGableRoofGeometry(10.7, 22.2, 1.75), mats.silleria));
-  transeptRoof.position.set(cx, base + 8.83, cz);
-  transeptRoof.rotation.y = Math.PI / 2;
-  scene.add(transeptRoof);
-
-  // Ábside este/norte semicircular como recuerdo de la cabecera románica.
-  const apseGeo = scaleUV(new THREE.CylinderGeometry(5.1, 5.1, 7.7, 24, 1, false, 0, Math.PI), 2, 2);
-  const apse = preparar(new THREE.Mesh(apseGeo, mats.piedra));
-  apse.position.set(cx, base + 3.85, cz - 14.0);
-  apse.rotation.y = Math.PI / 2;
-  scene.add(apse);
-  addColliderCircle(colliders, cx, cz - 14, 5.25);
-
-  // Tambor de dieciséis ventanas.
-  const drumBase = base + 10.1;
-  const drumGeo = scaleUV(new THREE.CylinderGeometry(5.15, 5.3, 4.6, 32), 3, 1.6);
-  const drum = preparar(new THREE.Mesh(drumGeo, mats.piedra));
-  drum.position.set(cx, drumBase + 2.3, cz);
-  scene.add(drum);
-  addColliderCircle(colliders, cx, cz, 5.4);
-
-  const winGeo = archGeometry(0.52, 1.55);
-  for (let i = 0; i < 16; i++) {
-    const a = i / 16 * Math.PI * 2;
-    const w = new THREE.Mesh(winGeo, mats.oscuro);
-    w.position.set(cx + Math.sin(a) * 5.18, drumBase + 1.05, cz + Math.cos(a) * 5.18);
-    w.rotation.y = a;
-    scene.add(w);
-  }
-
-  // Cúpula gallonada, peraltada y con textura procedural de escamas.
-  const dome = preparar(new THREE.Mesh(createGallonDome(5.45), mats.escamas));
-  dome.position.set(cx, drumBase + 4.45, cz);
-  scene.add(dome);
-
-  // Cuatro cupulines que refuerzan la silueta.
-  for (const [ox, oz] of [[-5.4, -5.4], [5.4, -5.4], [-5.4, 5.4], [5.4, 5.4]]) {
-    const x = cx + ox, z = cz + oz;
-    const smallDrum = preparar(new THREE.Mesh(scaleUV(new THREE.CylinderGeometry(1.25, 1.35, 2.2, 16), 1, 1), mats.piedra));
-    smallDrum.position.set(x, base + 10.7, z);
-    scene.add(smallDrum);
-    const smallDome = preparar(new THREE.Mesh(createGallonDome(1.35, 32, 12), mats.escamas));
-    smallDome.position.set(x, base + 11.8, z);
-    scene.add(smallDome);
-  }
-
-  const finial = preparar(new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.8, 12), mats.silleria));
-  finial.position.set(cx, drumBase + 10.9, cz);
-  scene.add(finial);
-
-  // Torre del Salvador, comprimida pero claramente alta y maciza.
-  const tx = 4.6, tz = -72.5;
-  const towerBase = terrainHeight(tx, tz) - 0.35;
-  addBox(scene, colliders, mats.silleria, tx, tz, 7.2, 25.5, 7.2, towerBase, 0, true);
-  const towerTop = preparar(new THREE.Mesh(scaleUV(new THREE.BoxGeometry(8.0, 2.1, 8.0), 3, 1), mats.silleria));
-  towerTop.position.set(tx, towerBase + 26.3, tz);
-  scene.add(towerTop);
-  for (const side of [0, 1, 2, 3]) {
-    const a = side * Math.PI / 2;
-    for (let k = 0; k < 2; k++) {
-      const w = new THREE.Mesh(archGeometry(0.72, 2.0), mats.oscuro);
-      w.position.set(tx + Math.sin(a) * 3.62, towerBase + 17 + k * 4.2, tz + Math.cos(a) * 3.62);
-      w.rotation.y = a;
-      scene.add(w);
-    }
-  }
-
-  // Portada sur con arco apuntado/románico simplificado.
-  const door = new THREE.Mesh(archGeometry(3.6, 5.0), mats.oscuro);
-  door.position.set(cx, base + 0.06, cz + 14.06);
-  scene.add(door);
-  const frame = new THREE.Mesh(archGeometry(4.35, 5.7), mats.silleria);
-  frame.position.set(cx, base + 0.02, cz + 14.02);
-  frame.scale.set(1.05, 1.05, 1);
-  scene.add(frame);
-  // El marco queda detrás y la abertura oscura delante.
-  door.position.z += 0.035;
-
-  // Detalle de fachada: contrafuertes, columnas, impostas y ventanales estrechos.
-  for (const ox of [-7.35, 7.35]) {
-    const butt = boxMesh(1.25, 7.2, 1.25, mats.silleria, 1.5);
-    butt.position.set(cx + ox, base + 3.6, cz + 14.45);
-    scene.add(butt);
-  }
-  for (const ox of [-2.35, 2.35]) {
-    const col = preparar(new THREE.Mesh(scaleUV(new THREE.CylinderGeometry(0.24, 0.28, 4.7, 10), 0.7, 1.8), mats.silleria));
-    col.position.set(cx + ox, base + 2.35, cz + 14.38);
-    scene.add(col);
-  }
-  for (const yy of [3.15, 6.15]) {
-    const band = boxMesh(15.7, 0.26, 0.22, mats.silleria, 1.2);
-    band.position.set(cx, base + yy, cz + 14.2);
-    scene.add(band);
-  }
-  for (const ox of [-4.9, 4.9]) {
-    const w = new THREE.Mesh(archGeometry(0.82, 2.35), mats.oscuro);
-    w.position.set(cx + ox, base + 4.15, cz + 14.12);
-    scene.add(w);
-  }
-  const rose = new THREE.Mesh(new THREE.CircleGeometry(0.9, 20), mats.oscuro);
-  rose.position.set(cx, base + 7.2, cz + 14.13);
-  scene.add(rose);
-}
-
-function buildCastle(scene, mats, colliders, merlons) {
-  const center = { x: -49, z: -58 };
-  const poly = [
-    [-49, -36], [-29, -55], [-49, -79], [-70, -57]
-  ];
-  const baseY = terrainHeight(center.x, center.z) - 0.75;
-
-  // Foso seco: banda oscura que sigue la loma alrededor del rombo (decalque geométrico, no objeto flotante).
-  const innerLoop = [];
-  const outerLoop = [];
-  for (const [x, z] of poly) {
-    const vx = x - center.x, vz = z - center.z;
-    innerLoop.push([center.x + vx * 1.055, center.z + vz * 1.055]);
-    outerLoop.push([center.x + vx * 1.25, center.z + vz * 1.25]);
-  }
-  const mp = [], mi = [];
-  for (let i = 0; i < poly.length; i++) {
-    for (const arr of [innerLoop, outerLoop]) {
-      const [x, z] = arr[i];
-      mp.push(x, terrainHeight(x, z) + 0.045, z);
-    }
-  }
-  // Los vértices están intercalados interno/externo por esquina.
-  for (let i = 0; i < poly.length; i++) {
-    const n = (i + 1) % poly.length;
-    const i0 = i * 2, o0 = i * 2 + 1, i1 = n * 2, o1 = n * 2 + 1;
-    mi.push(i0, o0, i1, o0, o1, i1);
-  }
-  const moatGeo = new THREE.BufferGeometry();
-  moatGeo.setAttribute('position', new THREE.Float32BufferAttribute(mp, 3));
-  moatGeo.setIndex(mi);
-  moatGeo.computeVertexNormals();
-  const moat = new THREE.Mesh(moatGeo, new THREE.MeshStandardMaterial({ color: 0x2c2117, roughness: 1, side: THREE.DoubleSide }));
-  moat.receiveShadow = true;
-  scene.add(moat);
-
-  function orientedWall(a, b) {
-    const [x1, z1] = a, [x2, z2] = b;
-    const len = Math.hypot(x2 - x1, z2 - z1);
-    const mesh = boxMesh(len, 8.2, 2.4, mats.silleria, 1.8);
-    mesh.position.set((x1 + x2) / 2, baseY + 4.1, (z1 + z2) / 2);
-    mesh.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
-    scene.add(mesh);
-    addColliderSegment(colliders, x1, z1, x2, z2, 1.55);
-    const count = Math.floor(len / 1.65);
-    for (let j = 0; j < count; j++) {
-      const t = (j + 0.5) / count;
-      merlons.push({ x: lerp(x1, x2, t), y: baseY + 8.55, z: lerp(z1, z2, t), ry: mesh.rotation.y, s: 0.95 });
-    }
-  }
-  for (let i = 0; i < poly.length; i++) orientedWall(poly[i], poly[(i + 1) % poly.length]);
-
-  // Torres poligonales: pentagonales en las esquinas, heptagonal junto al acceso.
-  poly.forEach(([x, z], i) => {
-    const sides = i === 1 ? 7 : 5;
-    const r = i === 1 ? 4.1 : 3.8;
-    const h = i === 1 ? 13.5 : 10.8;
-    const geo = scaleUV(new THREE.CylinderGeometry(r, r * 1.08, h, sides), 2, 2);
-    const t = preparar(new THREE.Mesh(geo, mats.silleria));
-    t.position.set(x, baseY + h / 2, z);
-    t.rotation.y = i * 0.35;
-    scene.add(t);
-    addColliderCircle(colliders, x, z, r + 0.3);
-  });
-
-  // Torre del homenaje desplazada hacia el este.
-  const keepX = -36, keepZ = -57;
-  const keep = boxMesh(8.4, 16.5, 8.4, mats.silleria, 1.8);
-  keep.position.set(keepX, baseY + 8.25, keepZ);
-  scene.add(keep);
-  addColliderBox(colliders, keepX, keepZ, 8.7, 8.7);
-  for (let ix = -1; ix <= 1; ix++) for (const zz of [-3.9, 3.9]) {
-    merlons.push({ x: keepX + ix * 2.4, y: baseY + 16.95, z: keepZ + zz, ry: 0, s: 0.9 });
-  }
-}
-
-function buildVegetation(scene, mats) {
-  const rng = mulberry32(SEMILLA + 900);
-  const treeSpots = [];
-  let attempts = 0;
-  while (treeSpots.length < 64 && attempts++ < 1200) {
-    const x = -110 + rng() * 220;
-    const z = -100 + rng() * 185;
-    const inCity = x > -61 && x < 61 && z > -78 && z < 7;
-    const inRiver = z > 31 && z < 64 && terrainHeight(x, z) < 1.2;
-    const nearBridge = Math.abs(x) < 7 && z > 0 && z < 84;
-    if (!inCity && !inRiver && !nearBridge) treeSpots.push([x, z, 0.75 + rng() * 0.8]);
-  }
-  const trunkGeo = new THREE.CylinderGeometry(0.16, 0.28, 2.7, 7);
-  const leafGeo = new THREE.IcosahedronGeometry(1.55, 1);
-  const trunks = new THREE.InstancedMesh(trunkGeo, mats.tronco, treeSpots.length);
-  const leaves = new THREE.InstancedMesh(leafGeo, mats.hoja, treeSpots.length);
-  const hoja2 = new THREE.MeshStandardMaterial({ color: 0x66763a, roughness: 0.9, metalness: 0 });
-  const leaves2 = new THREE.InstancedMesh(leafGeo, hoja2, treeSpots.length);
-  const dummy = new THREE.Object3D();
-  treeSpots.forEach(([x, z, s], i) => {
-    const y = terrainHeight(x, z);
-    dummy.position.set(x, y + 1.35 * s, z);
-    dummy.scale.setScalar(s);
-    dummy.rotation.y = rng() * Math.PI;
-    dummy.updateMatrix();
-    trunks.setMatrixAt(i, dummy.matrix);
-    dummy.position.y = y + 3.65 * s;
-    dummy.scale.set(1.18 * s, 1.48 * s, 1.02 * s);
-    dummy.rotation.y += 0.3;
-    dummy.updateMatrix();
-    leaves.setMatrixAt(i, dummy.matrix);
-    dummy.position.x += 0.42 * s;
-    dummy.position.y += 0.54 * s;
-    dummy.position.z -= 0.25 * s;
-    dummy.scale.set(0.82 * s, 1.02 * s, 0.74 * s);
-    dummy.rotation.y += 1.1;
-    dummy.updateMatrix();
-    leaves2.setMatrixAt(i, dummy.matrix);
-  });
-  trunks.castShadow = leaves.castShadow = leaves2.castShadow = true;
-  trunks.receiveShadow = leaves.receiveShadow = leaves2.receiveShadow = true;
-  scene.add(trunks, leaves, leaves2);
-
-  // Hierba y guijarros instanciados alrededor del recorrido.
-  const grassGeo = new THREE.ConeGeometry(0.07, 0.55, 4);
-  const grass = new THREE.InstancedMesh(grassGeo, mats.hierbaSimple, 620);
-  let gi = 0;
-  for (let i = 0; i < 1500 && gi < 620; i++) {
-    const x = -90 + rng() * 180;
-    const z = -92 + rng() * 172;
-    const river = z > 34 && z < 61 && terrainHeight(x, z) < 1.0;
-    const urbano = x > -60 && x < 60 && z > -79 && z < 8;
-    if (!river && !urbano) {
-      const y = terrainHeight(x, z);
-      dummy.position.set(x, y + 0.25, z);
-      const s = 0.7 + rng() * 1.25;
-      dummy.scale.set(s, s, s);
-      dummy.rotation.set((rng() - 0.5) * 0.35, rng() * Math.PI, (rng() - 0.5) * 0.35);
-      dummy.updateMatrix();
-      grass.setMatrixAt(gi++, dummy.matrix);
-    }
-  }
-  grass.count = gi;
-  grass.receiveShadow = true;
-  scene.add(grass);
-
-  const pebbleGeo = new THREE.DodecahedronGeometry(0.11, 0);
-  const pebbleMat = mats.empedrado;
-  const pebbles = new THREE.InstancedMesh(pebbleGeo, pebbleMat, 300);
-  let pi = 0;
-  for (let i = 0; i < 900 && pi < 300; i++) {
-    const alongRiver = rng() > 0.45;
-    const x = alongRiver ? -95 + rng() * 190 : -5 + rng() * 10;
-    const z = alongRiver ? 29 + rng() * 38 : 4 - rng() * 60;
-    if (!(z > 35 && z < 60 && terrainHeight(x, z) < 0.6)) {
-      const y = terrainHeight(x, z);
-      dummy.position.set(x, y + 0.08, z);
-      const s = 0.25 + rng() * 0.55;
-      dummy.scale.set(s, 0.45 * s, s);
-      dummy.rotation.set(rng() * Math.PI, rng() * Math.PI, rng() * Math.PI);
-      dummy.updateMatrix();
-      pebbles.setMatrixAt(pi++, dummy.matrix);
-    }
-  }
-  pebbles.count = pi;
-  pebbles.castShadow = pebbles.receiveShadow = true;
-  scene.add(pebbles);
-}
-
-function instantiateMerlons(scene, mats, merlons) {
-  const geo = scaleUV(new THREE.BoxGeometry(0.95, 0.82, 0.55), 1, 1);
-  const inst = new THREE.InstancedMesh(geo, mats.silleria, merlons.length);
-  const dummy = new THREE.Object3D();
-  merlons.forEach((m, i) => {
-    dummy.position.set(m.x, m.y, m.z);
-    dummy.rotation.set(0, m.ry, 0);
-    dummy.scale.setScalar(m.s || 1);
-    dummy.updateMatrix();
-    inst.setMatrixAt(i, dummy.matrix);
-  });
-  inst.castShadow = inst.receiveShadow = true;
-  scene.add(inst);
-}
-
-function instantiateRidgeTiles(scene, mats, tiles) {
-  const geo = new THREE.BoxGeometry(0.5, 0.16, 0.34);
-  const inst = new THREE.InstancedMesh(geo, mats.teja, tiles.length);
-  const dummy = new THREE.Object3D();
-  tiles.forEach((m, i) => {
-    dummy.position.set(m.x, m.y, m.z);
-    dummy.rotation.set(0, m.ry, 0);
-    dummy.scale.setScalar(1);
-    dummy.updateMatrix();
-    inst.setMatrixAt(i, dummy.matrix);
-  });
-  inst.castShadow = inst.receiveShadow = true;
-  scene.add(inst);
-}
-
-export function construirMundo(scene, mats) {
-  const colliders = [];
-  const merlons = [];
-  const ridgeTiles = [];
-
-  createTerrain(scene, mats);
-
-  const calle = [[0, 7.5], [0, -4], [-2.2, -15], [0.8, -27], [4.0, -38], [9.5, -48], [15.2, -53.5]];
-  createRibbon(scene, calle, 6.4, mats.tierra, 0.018);
-  createRibbon(scene, calle, 4.2, mats.empedrado, 0.045);
-  createPlaza(scene, 12, -36.5, 42, 26, mats.tierra, 0.016);
-  createPlaza(scene, 12, -36.5, 39, 23, mats.empedrado, 0.045);
-  createRibbon(scene, [[15, -52], [0, -58], [-24, -57], [-36, -57]], 3.2, mats.empedrado, 0.04);
-
-  buildBridge(scene, mats, colliders);
-  buildWalls(scene, mats, colliders, merlons);
-  buildHouses(scene, mats, colliders, ridgeTiles);
-  buildMinorChurch(scene, mats, colliders);
-  buildCathedral(scene, mats, colliders);
-  buildCastle(scene, mats, colliders, merlons);
-  buildVegetation(scene, mats);
-  instantiateMerlons(scene, mats, merlons);
-  instantiateRidgeTiles(scene, mats, ridgeTiles);
-
-  return {
-    colliders,
-    objetivos: [
-      { texto: 'Cruza el Puente de Piedra hacia la muralla', x: 0, z: 9, r: 5.2 },
-      { texto: 'Entra por la puerta de la muralla', x: 0, z: -1.5, r: 4.8 },
-      { texto: 'Sube por la calle empedrada', x: 3.5, z: -37, r: 6.0 },
-      { texto: 'Llega a la plaza de la catedral', x: 17, z: -48, r: 6.5 },
-      { texto: 'Acércate al cimborrio gallonado', x: 18, z: -45.5, r: 4.5 }
-    ]
   };
+  return { bridge, triangles: deckBuilder.triangles + parapet.triangles, arches: archCount };
+}
+
+function createWaterGeometry(mapa) {
+  const river = mapa.agua.find((a) => a.n === 'Río Duero' && a.p.length > 100) || mapa.agua[0];
+  const pts = [];
+  let first = 0, last = river.p.length - 1;
+  for (let i = 0; i < river.p.length; i++) {
+    if (Math.abs(river.p[i][0]) < 1150 && Math.abs(river.p[i][1]) < 1150) { first = Math.max(0, i - 1); break; }
+  }
+  for (let i = river.p.length - 1; i >= 0; i--) {
+    if (Math.abs(river.p[i][0]) < 1150 && Math.abs(river.p[i][1]) < 1150) { last = Math.min(river.p.length - 1, i + 1); break; }
+  }
+  for (let i = first; i <= last; i++) pts.push(river.p[i]);
+  const width = 128;
+  const positions = [], uvs = [], indices = [];
+  let dist = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const prev = pts[Math.max(0, i - 1)], next = pts[Math.min(pts.length - 1, i + 1)];
+    const dx = next[0] - prev[0], dz = next[1] - prev[1];
+    const len = Math.hypot(dx, dz) || 1;
+    const nx = -dz / len * width / 2, nz = dx / len * width / 2;
+    if (i) dist += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]);
+    positions.push(p[0] + nx, p[1] + nz, 0, p[0] - nx, p[1] - nz, 0);
+    uvs.push(0, dist / 30, width / 30, dist / 30);
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = i * 2;
+    indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+
+export function construirMundo(scene, mats, mapa, terreno) {
+  const collision = new CollisionWorld(10);
+  const prep = prepareBuildings(mapa);
+  for (const r of prep.records) r.baseY = terreno.minInPolygon(r.p);
+  if (prep.cathedral) prep.cathedral.baseY = terreno.minInPolygon(prep.cathedral.p);
+  if (prep.castle) prep.castle.baseY = terreno.minInPolygon(prep.castle.p);
+  const flattened = flattenUnderBuildings(terreno, [...prep.records, prep.cathedral, prep.castle].filter(Boolean));
+
+  const terrainInfo = createTerrain(scene, mats, terreno, mapa, prep.records);
+  const streets = createStreets(scene, mats, terreno, mapa);
+  const houses = createHouses(scene, mats, terreno, prep.records, collision);
+  const walls = buildCityWalls(scene, mats, terreno, mapa, collision);
+  const cathedral = buildCathedral(scene, mats, prep.cathedral, collision);
+  const castle = buildCastle(scene, mats, terreno, prep.castle, collision);
+  const churches = buildChurches(scene, mats, terreno, prep.churchWays, collision);
+  const bridgeInfo = buildBridge(scene, mats, mapa, collision, terreno);
+  const waterGeometry = createWaterGeometry(mapa);
+
+  const stats = {
+    casasDatos: mapa.casas.length,
+    casasRenderizadas: houses.count,
+    casasExcluidasSingulares: prep.excludedCount,
+    modernasDatos: mapa.casas.filter((c) => c.moderno).length,
+    modernasRebajadas: houses.modernCapped,
+    callesDatos: mapa.calles.length,
+    callesSegmentos: streets.segments,
+    murallasDatos: mapa.murallas.length,
+    murallasMedievales: walls.walls,
+    murallaSegmentos: walls.segments,
+    aguaDatos: mapa.agua.length,
+    singularesDatos: mapa.singulares.length,
+    iglesiasModeladas: churches.names,
+    verticesTerreno: terreno.w * terreno.h,
+    triTerreno: (terreno.w - 1) * (terreno.h - 1) * 2,
+    triCasas: houses.triangles,
+    triCalles: streets.triangles,
+    triMurallas: walls.triangles,
+    triCatedral: cathedral.triangles,
+    triCastillo: castle.triangles,
+    triIglesias: churches.triangles,
+    triPuente: bridgeInfo.triangles,
+    ventanas: houses.windows,
+    puertas: houses.doors,
+    puntosAllanados: flattened,
+    cotaCentro: terreno.cota,
+    desnivelMin: terreno.min,
+    desnivelMax: terreno.max,
+    centro: [mapa.lat, mapa.lon],
+    radio: mapa.radio
+  };
+
+  const sitios = {
+    puente_catedral: { x: 153, z: 430, yaw: 0.01, pitch: 0.08, label: 'Puente de Piedra mirando a catedral y castillo' },
+    catedral_cimborrio: { x: -330, z: 205, yaw: 2.33, pitch: 0.12, label: 'Plaza de la Catedral y cimborrio' },
+    castillo_murallas: { x: -450, z: 210, yaw: 0.98, pitch: 0.08, label: 'Castillo y muralla oeste' },
+    calle_casco: { x: 75, z: -34, yaw: 2.19, pitch: 0.02, label: 'Rúa de los Francos, en el casco histórico' },
+    vista_general: { x: 350, z: 520, yaw: 0.95, pitch: 0.12, label: 'Vista general desde la otra orilla' }
+  };
+
+  return { collision, bridge: bridgeInfo.bridge, waterGeometry, stats, sitios, terrainInfo };
 }
