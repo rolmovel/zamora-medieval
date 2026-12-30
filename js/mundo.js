@@ -193,7 +193,7 @@ function extrudeFootprint(builder, pts, baseY, height, color) {
   return top;
 }
 
-function roofFootprint(builder, pts, eaveY, color, seed = 0) {
+function roofFootprint(builder, pts, eaveY, color, seed = 0, maxRoofH = 3.4) {
   const c = centroid(pts);
   let best = 0, ux = 1, uz = 0;
   for (let i = 0; i < pts.length; i++) {
@@ -210,7 +210,7 @@ function roofFootprint(builder, pts, eaveY, color, seed = 0) {
     maxV = Math.max(maxV, Math.abs(v));
     return [u, v];
   });
-  const roofH = clamp(maxV * 0.34 + 0.55, 0.9, 3.4) * (0.88 + hash2i(seed, 17) * 0.25);
+  const roofH = clamp(maxV * 0.28 + 0.48, 0.75, maxRoofH) * (0.88 + hash2i(seed, 17) * 0.2);
   const upper = coords.map(([u, v]) => [
     c[0] + ux * u + vx * v * 0.035,
     eaveY + roofH,
@@ -321,8 +321,9 @@ function createTerrain(scene, mats, terreno, mapa, records) {
   }
   const urbanNear = (x, z) => {
     const ix = Math.floor(x / 50), iz = Math.floor(z / 50);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (density.has((ix + a) + ',' + (iz + b))) return true;
-    return false;
+    let cerca = 0;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) cerca += density.get((ix + a) + ',' + (iz + b)) || 0;
+    return cerca >= 4;
   };
 
   const green = [];
@@ -354,11 +355,12 @@ function createTerrain(scene, mats, terreno, mapa, records) {
       let col;
       const k = iz * terreno.w + ix;
       const field = hash2i(Math.floor((x + 900) / 85), Math.floor((z + 900) / 85), SEMILLA + 700);
-      if (y < -25.2) col = [0.43 + n, 0.39 + n * 0.7, 0.29 + n * 0.45];
+      if (y < -25.2) col = [0.28 + n * 0.5, 0.43 + n, 0.22 + n * 0.35];
       else if (greenMask[k]) col = [0.25 + n * 0.4, 0.42 + n, 0.16 + n * 0.3];
       else if (urbanNear(x, z)) col = [0.53 + n, 0.45 + n * 0.8, 0.31 + n * 0.55];
       else if (field < 0.42) col = [0.49 + n, 0.40 + n * 0.8, 0.25 + n * 0.5];
-      else col = [0.32 + n * 0.5, 0.45 + n, 0.20 + n * 0.3];
+      else if (field < 0.68) col = [0.31 + n * 0.5, 0.48 + n, 0.19 + n * 0.3];
+      else col = [0.38 + n * 0.5, 0.50 + n, 0.22 + n * 0.3];
       colors.push(col[0], col[1], col[2]);
     }
   }
@@ -446,7 +448,9 @@ function createHouses(scene, mats, terreno, records, collision) {
       ? [tone * 1.08, tone * 1.04, tone * 0.92]
       : [tone * warm, tone * (0.93 + warm * 0.04), tone * (0.86 + hash2i(seed, 9, SEMILLA) * 0.12)];
     const top = extrudeFootprint(builders[type], r.p, r.baseY, h, color);
-    roofFootprint(builders.teja, r.p, top + 0.03, [0.82 + rnd * 0.28, 0.82 + rnd * 0.2, 0.82 + rnd * 0.15], seed);
+    const largo = Math.max(r.bbox.maxX - r.bbox.minX, r.bbox.maxZ - r.bbox.minZ);
+    const roofCap = (r.area > 260 || largo > 32) ? 1.25 : (r.plantas <= 1 ? 1.8 : 2.7);
+    roofFootprint(builders.teja, r.p, top + 0.03, [0.82 + rnd * 0.28, 0.82 + rnd * 0.2, 0.82 + rnd * 0.15], seed, roofCap);
     collision.addPolygon(r.p);
     count++;
     if (r.moderno && r.originalPlantas > r.plantas) modernCapped++;
@@ -587,11 +591,11 @@ function buildCathedral(scene, mats, rec, collision) {
   drum.castShadow = drum.receiveShadow = true;
   scene.add(drum);
 
-  const archGeo = createArchGeometry(1.35, 3.0);
+  const archGeo = createArchGeometry(0.95, 2.35);
   for (let i = 0; i < 12; i++) {
     const a = i / 12 * Math.PI * 2;
     const nx = Math.cos(a), nz = Math.sin(a);
-    const w = new THREE.Mesh(archGeo, mats.oscuro);
+    const w = new THREE.Mesh(archGeo, mats.vidrio);
     w.position.set(cx + nx * 8.48, drumY + 1.2, cz + nz * 8.48);
     w.rotation.y = Math.atan2(nx, nz);
     scene.add(w);
@@ -974,11 +978,11 @@ export function construirMundo(scene, mats, mapa, terreno) {
   };
 
   const sitios = {
-    puente_catedral: { x: 153, z: 430, yaw: 0.01, pitch: 0.08, label: 'Puente de Piedra mirando a catedral y castillo' },
+    puente_catedral: { x: 185, z: 430, yaw: 0.56, pitch: 0.08, label: 'Puente de Piedra, Duero y perfil de Zamora' },
     catedral_cimborrio: { x: -330, z: 205, yaw: 2.33, pitch: 0.12, label: 'Plaza de la Catedral y cimborrio' },
     castillo_murallas: { x: -450, z: 210, yaw: 0.98, pitch: 0.08, label: 'Castillo y muralla oeste' },
     calle_casco: { x: 75, z: -34, yaw: 2.19, pitch: 0.02, label: 'Rúa de los Francos, en el casco histórico' },
-    vista_general: { x: 350, z: 520, yaw: 0.95, pitch: 0.12, label: 'Vista general desde la otra orilla' }
+    vista_general: { x: 260, z: 430, yaw: 0.95, pitch: 0.1, label: 'Vista general desde la otra orilla' }
   };
 
   return { collision, bridge: bridgeInfo.bridge, waterGeometry, stats, sitios, terrainInfo };

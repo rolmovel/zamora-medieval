@@ -89,6 +89,7 @@ async function main() {
     await new Promise((r) => setTimeout(r, 250));
     const gx1 = await page.evaluate(() => window.ZAMORA.measureFrames(18, 6));
     const file1 = path.join(outDir, `${String(index + 1).padStart(2, '0')}_${site}_gx1.png`);
+    await page.mouse.move(8, 8);
     await page.screenshot({ path: file1, type: 'png' });
 
     await page.evaluate(async (siteName) => {
@@ -101,6 +102,7 @@ async function main() {
     let file0 = null;
     if (capturesOff.has(site)) {
       file0 = path.join(outDir, `${String(index + 1).padStart(2, '0')}_${site}_gx0.png`);
+      await page.mouse.move(8, 8);
       await page.screenshot({ path: file0, type: 'png' });
     }
 

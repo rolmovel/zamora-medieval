@@ -38,7 +38,7 @@ Cifras cargadas:
 ## Construcción
 
 - **Relieve:** `relieve.json` se decodifica en `js/terreno.js`; la malla sigue el MDT05 suavizado por la herramienta. Bajo cada edificio se allana el terreno dentro de su huella para evitar que asome por el suelo.
-- **Casas:** cada huella Catastro se limpia, extruye y coloca sobre el punto más bajo de su perímetro. Altura: plantas × 2,8 m + 0,6 m. La geometría se fusiona por material; no hay una malla por casa. Las fachadas usan piedra, encalado o entramado con variación determinista por huella, tejados inclinados, ventanas y puertas instanciadas.
+- **Casas:** cada huella Catastro se limpia, extruye y coloca sobre el punto más bajo de su perímetro. Altura: plantas × 2,8 m + 0,6 m. La geometría se fusiona por material; no hay una malla por casa. Las fachadas usan piedra, encalado o entramado con variación determinista por huella, tejados inclinados, ventanas y puertas instanciadas. Las cubiertas se limitan explícitamente según planta, área y longitud de huella (máximo 1,25 m en huellas grandes o muy alargadas) para evitar planos de teja desproporcionados.
 - **Calles:** las vías OSM se convierten en bandas de empedrado/tierra sobre el relieve. Las plazas cerradas se triangulan cuando su geometría es válida.
 - **Agua:** el Duero se deriva del trazado OSM de agua como una cinta ancha animada. En GX usa `Reflector`; sin GX usa una superficie translúcida.
 - **Murallas:** solo se levantan los trazados OSM cuyo nombre contiene “muralla”, con almenas, puertas en pasos principales y colisión.
@@ -72,7 +72,7 @@ El presupuesto era orientativo de 33 ms por fotograma. Las mediciones locales qu
 - La planta y el trazado son reales y actuales; la apariencia medieval de fachadas, cubiertas, ventanas y mobiliario es procedural e inventada.
 - Las fachadas no reproducen la arquitectura real edificio a edificio.
 - No hay interiores.
-- La vegetación es mínima y el mobiliario urbano histórico no está simulado.
+- La vegetación sigue siendo esquemática, aunque la ribera y las huertas usan tonos verdes/oliváceos diferenciados del casco.
 - El cauce MDT05/OSM es simplificado; la lámina de agua y los arcos aproximan la relación puente-río.
 - La selección de murallas depende de los nombres OSM; otros `barrier=wall` modernos se descartan deliberadamente.
 

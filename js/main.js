@@ -114,8 +114,9 @@ function actualizarGX() {
   rippleMat.uniforms.intensidad.value = GX.v ? 1.0 : 0.35;
   sun.castShadow = GX.v === 1;
   scene.fog.density = GX.v ? 0.00155 : 0.00035;
-  hudGX.textContent = `GX=${GX.v} · midiendo en pantalla`;
+  hudGX.textContent = `GX=${GX.v} · midiendo…`;
   botonGX.textContent = `GX ${GX.v ? 'ON' : 'OFF'} (G)`;
+  setTimeout(() => medir(8, 4), 40);
 }
 function alternarGX() { GX.v = GX.v ? 0 : 1; actualizarGX(); }
 
@@ -218,11 +219,14 @@ function medir(frames = 12, warmup = 5) {
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
   }
   const total = performance.now() - t0;
+  const avgMs = Number((total / frames).toFixed(2));
+  const drawCalls = renderer.info.render.calls;
+  hudGX.textContent = `GX=${GX.v} · ${avgMs.toFixed(2)} ms · ${drawCalls} llamadas`;
   return {
-    avgMs: Number((total / frames).toFixed(2)),
+    avgMs,
     frames,
     warmup,
-    drawCalls: renderer.info.render.calls,
+    drawCalls,
     triangles: renderer.info.render.triangles,
     width: canvas.width,
     height: canvas.height,
@@ -249,7 +253,7 @@ async function init() {
   actualizarGX();
 
   hudObjetivo.textContent = 'Zamora real: cruza el Puente de Piedra hacia la catedral y el castillo · WASD/ratón · Shift corre · G alterna GX';
-  cargando.textContent = '';
+  cargando.style.display = 'none';
   ready = true;
   window.ZAMORA_LOADED = true;
 

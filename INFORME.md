@@ -18,6 +18,7 @@
 - Implementada primera persona con WASD, ratón, carrera con Shift, colisiones y suelo sobre terreno o tablero del puente.
 - Implementado conmutador GX por tecla `G` y botón visible.
 - Añadida atribución visible en la página y aviso si el CDN o WebGL impiden arrancar.
+- Corregida la revisión visual: cubierta máxima limitada en huellas grandes/alargadas, arranque reencuadrado a ribera/puente/ciudad, HUD sin solape y con ms reales, ribera diferenciada en verde y ocultado el indicador de carga que dibujaba un óvalo central.
 
 ## PROBADO
 
@@ -34,18 +35,18 @@ Entorno de la medición:
 
 - `ok: true`
 - Sin errores JavaScript ni mensajes de consola.
-- Desplazamiento de tecla en 0,5 s: 2,258 m.
+- Desplazamiento de tecla en 0,5 s: 2,187 m.
 - Ruta peatonal sobre el Puente de Piedra y hasta el casco: `routeSuccess: true`; todos los puntos quedaron desbloqueados.
-- Triángulos visibles: 1.637.996–1.644.724 con GX ON; 574.367–581.183 con GX OFF.
-- Draw calls: 115–167 con GX ON; 22–67 con GX OFF.
+- Triángulos visibles: 1.641.636–1.649.248 con GX ON; 574.367–581.231 con GX OFF.
+- Draw calls: 115–181 con GX ON; 22–68 con GX OFF.
 
 | Vista | GX ON ms | GX OFF ms | Draw calls ON | Draw calls OFF |
 |---|---:|---:|---:|---:|
-| Puente/catedral | 5,22 | 1,77 | 121 | 38 |
-| Catedral/cimborrio | 4,49 | 2,36 | 157 | 46 |
-| Castillo/murallas | 3,64 | 2,00 | 115 | 22 |
-| Rúa de los Francos | 4,95 | 3,33 | 159 | 59 |
-| Vista general | 4,87 | 1,66 | 167 | 67 |
+| Puente/Duero/perfil | 5,58 | 2,19 | 181 | 68 |
+| Catedral/cimborrio | 4,93 | 3,14 | 157 | 46 |
+| Castillo/murallas | 4,16 | 2,07 | 115 | 22 |
+| Rúa de los Francos | 5,13 | 2,04 | 159 | 59 |
+| Vista general | 4,18 | 1,40 | 175 | 65 |
 
 Las cifras están muy por debajo del presupuesto orientativo de 33 ms/fotograma en este PC.
 
@@ -77,5 +78,5 @@ Mediciones completas:
 - No existen interiores ni simulación de población/animales.
 - La vegetación es mínima y el tramo fluvial usa una lámina simplificada.
 - Las murallas solo usan trazados OSM con nombre de muralla; otros muros urbanos etiquetados como `barrier=wall` no se elevan para evitar confundir muros modernos con lienzo histórico.
-- Las capturas pueden incluir el cursor del navegador como una pequeña marca oscura; no es un objeto de la escena.
+- La vista desde la otra orilla sigue siendo modesta porque la cámara va a altura de peatón y la ciudad está a varios cientos de metros; se ve el perfil y el puente, pero sin teleobjetivo los singulares son pequeños.
 - La verificación pública final queda registrada en el informe de entrega/conversación después del push, si Pages tarda en propagar.

@@ -237,6 +237,7 @@ export function crearMateriales() {
   const entramado = new THREE.MeshStandardMaterial({ name: 'entramado_yeso_madera', map: texEnt, roughness: 0.88, metalness: 0 });
 
   const oscuro = new THREE.MeshStandardMaterial({ color: 0x17120d, roughness: 0.95, metalness: 0 });
+  const vidrio = new THREE.MeshStandardMaterial({ color: 0x283139, emissive: 0x060a0d, roughness: 0.72, metalness: 0 });
   const hierbaSimple = new THREE.MeshStandardMaterial({ color: 0x4f6f2d, roughness: 0.95, metalness: 0 });
   const tronco = new THREE.MeshStandardMaterial({ color: 0x4a2e1d, roughness: 0.9, metalness: 0 });
   const hoja = new THREE.MeshStandardMaterial({ color: 0x4d682e, roughness: 0.88, metalness: 0 });
@@ -246,5 +247,5 @@ export function crearMateriales() {
   empedrado.polygonOffsetFactor = -1;
   empedrado.polygonOffsetUnits = -1;
 
-  return { piedra, silleria, teja, madera, empedrado, tierra, hierba, escamas, yeso, entramado, oscuro, hierbaSimple, tronco, hoja, aguaSimple };
+  return { piedra, silleria, teja, madera, empedrado, tierra, hierba, escamas, yeso, entramado, oscuro, vidrio, hierbaSimple, tronco, hoja, aguaSimple };
 }

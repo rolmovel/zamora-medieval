@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-30T22:21:51.975Z",
+  "fecha": "2026-12-30T22:32:12.810Z",
   "url": "http://127.0.0.1:8137/index.html",
   "viewport": {
     "width": 960,
@@ -13,8 +13,8 @@
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gx": 1,
     "player": {
-      "x": 153,
-      "y": -18.10800018310547,
+      "x": 185,
+      "y": -19.95999984741211,
       "z": 430,
       "yaw": 0,
       "pitch": 0.08
@@ -81,8 +81,8 @@
       ],
       "radio": 750
     },
-    "drawCalls": 121,
-    "triangles": 1637996
+    "drawCalls": 123,
+    "triangles": 1638092
   },
   "finalInfo": {
     "ready": true,
@@ -90,11 +90,11 @@
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gx": 0,
     "player": {
-      "x": 350,
-      "y": -19.539999771118165,
-      "z": 520,
+      "x": 260,
+      "y": -23.720000076293946,
+      "z": 430,
       "yaw": 0.95,
-      "pitch": 0.12
+      "pitch": 0.1
     },
     "resolution": {
       "width": 960,
@@ -158,23 +158,23 @@
       ],
       "radio": 750
     },
-    "drawCalls": 67,
-    "triangles": 581183
+    "drawCalls": 65,
+    "triangles": 581087
   },
   "consoleMessages": [],
   "controles": {
-    "keyDisplacementMetersIn05s": 2.258,
+    "keyDisplacementMetersIn05s": 2.187,
     "beforeKey": {
-      "x": 153,
-      "y": -18.10800018310547,
+      "x": 185,
+      "y": -19.95999984741211,
       "z": 430,
       "yaw": 0,
       "pitch": 0.08
     },
     "afterKey": {
-      "x": 153,
-      "y": -18.00136233489919,
-      "z": 427.74219617245393,
+      "x": 185,
+      "y": -20.441818687329395,
+      "z": 427.81293892277534,
       "yaw": 0,
       "pitch": 0.08
     },
@@ -239,21 +239,21 @@
       "site": "puente_catedral",
       "label": "puente_catedral",
       "gx1": {
-        "avgMs": 5.22,
+        "avgMs": 5.58,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 121,
-        "triangles": 1637996,
+        "drawCalls": 181,
+        "triangles": 1649236,
         "width": 960,
         "height": 540,
         "gx": 1
       },
       "gx0": {
-        "avgMs": 1.77,
+        "avgMs": 2.19,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 38,
-        "triangles": 575611,
+        "drawCalls": 68,
+        "triangles": 581231,
         "width": 960,
         "height": 540,
         "gx": 0
@@ -265,7 +265,7 @@
       "site": "catedral_cimborrio",
       "label": "catedral_cimborrio",
       "gx1": {
-        "avgMs": 4.49,
+        "avgMs": 4.93,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 157,
@@ -275,7 +275,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 2.36,
+        "avgMs": 3.14,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 46,
@@ -291,7 +291,7 @@
       "site": "castillo_murallas",
       "label": "castillo_murallas",
       "gx1": {
-        "avgMs": 3.64,
+        "avgMs": 4.16,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 115,
@@ -301,7 +301,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 2,
+        "avgMs": 2.07,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 22,
@@ -317,7 +317,7 @@
       "site": "calle_casco",
       "label": "calle_casco",
       "gx1": {
-        "avgMs": 4.95,
+        "avgMs": 5.13,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 159,
@@ -327,7 +327,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 3.33,
+        "avgMs": 2.04,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 59,
@@ -343,21 +343,21 @@
       "site": "vista_general",
       "label": "vista_general",
       "gx1": {
-        "avgMs": 4.87,
+        "avgMs": 4.18,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 167,
-        "triangles": 1644724,
+        "drawCalls": 175,
+        "triangles": 1648948,
         "width": 960,
         "height": 540,
         "gx": 1
       },
       "gx0": {
-        "avgMs": 1.66,
+        "avgMs": 1.4,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 67,
-        "triangles": 581183,
+        "drawCalls": 65,
+        "triangles": 581087,
         "width": 960,
         "height": 540,
         "gx": 0
