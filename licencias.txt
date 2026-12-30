@@ -1,0 +1,13 @@
+Zamora medieval — licencias y orígenes
+
+Código, geometría procedural, texturas procedurales y capturas generadas en este proyecto: CC0 1.0 Universal.
+
+Biblioteca runtime:
+- Three.js 0.170.0, licencia MIT. Copyright 2010-2024 Three.js authors. Se carga desde jsDelivr con versión fijada.
+
+Herramienta solo de verificación, no necesaria para jugar:
+- puppeteer-core 26.3.0, licencia Apache-2.0.
+
+No se usan modelos, fotografías ni texturas de terceros. Las referencias públicas de la catedral, murallas, castillo y Puente de Piedra de Zamora se usaron solo para consultar silueta, disposición y medidas aproximadas; no se copia ni redistribuye imagen ajena.
+
+No se usan Jolt Physics ni Recast Navigation en este trozo.

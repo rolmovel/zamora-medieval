@@ -1,0 +1,402 @@
+{
+  "fecha": "2026-12-30T14:26:37.040Z",
+  "url": "http://127.0.0.1:8137/index.html",
+  "viewport": {
+    "width": 960,
+    "height": 540,
+    "deviceScaleFactor": 1
+  },
+  "executablePath": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "initialInfo": {
+    "ready": true,
+    "framesPresented": 282,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "errors": [],
+    "player": {
+      "x": 0,
+      "y": 7.44,
+      "z": 79
+    },
+    "renderer": {
+      "width": 960,
+      "height": 540,
+      "calls": 1992,
+      "triangles": 403866
+    }
+  },
+  "finalInfo": {
+    "ready": true,
+    "framesPresented": 640,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "errors": [],
+    "player": {
+      "x": -18,
+      "y": 2.434928878243056,
+      "z": 66
+    },
+    "renderer": {
+      "width": 960,
+      "height": 540,
+      "calls": 589,
+      "triangles": 123408
+    }
+  },
+  "consoleMessages": [],
+  "controles": {
+    "keyDisplacementMetersIn05s": 2.187,
+    "beforeKey": {
+      "x": 0,
+      "y": 7.44,
+      "z": 79
+    },
+    "afterKey": {
+      "x": 0,
+      "y": 7.44,
+      "z": 76.81333483685447
+    },
+    "route": {
+      "success": true,
+      "legs": [
+        {
+          "target": [
+            0,
+            10
+          ],
+          "reached": true,
+          "distance": 1.1,
+          "seconds": 16.23,
+          "position": [
+            0,
+            11.1
+          ]
+        },
+        {
+          "target": [
+            0,
+            -2
+          ],
+          "reached": true,
+          "distance": 1.13,
+          "seconds": 2.85,
+          "position": [
+            0,
+            -0.87
+          ]
+        },
+        {
+          "target": [
+            -2,
+            -15
+          ],
+          "reached": true,
+          "distance": 1.11,
+          "seconds": 3.13,
+          "position": [
+            -1.84,
+            -13.9
+          ]
+        },
+        {
+          "target": [
+            1,
+            -30
+          ],
+          "reached": true,
+          "distance": 1.11,
+          "seconds": 3.63,
+          "position": [
+            0.8,
+            -28.91
+          ]
+        },
+        {
+          "target": [
+            5,
+            -41
+          ],
+          "reached": true,
+          "distance": 1.11,
+          "seconds": 2.78,
+          "position": [
+            4.63,
+            -39.95
+          ]
+        },
+        {
+          "target": [
+            10,
+            -43.5
+          ],
+          "reached": true,
+          "distance": 1.1,
+          "seconds": 1.28,
+          "position": [
+            9.06,
+            -42.92
+          ]
+        },
+        {
+          "target": [
+            18,
+            -44.2
+          ],
+          "reached": true,
+          "distance": 1.14,
+          "seconds": 1.88,
+          "position": [
+            16.87,
+            -44.05
+          ]
+        }
+      ],
+      "final": {
+        "x": 16.86678279584267,
+        "y": 10.159789007583388,
+        "z": -44.053026991815926
+      },
+      "method": "simulación síncrona a 60 pasos/s usando exactamente Jugador.update, su cápsula y los mismos colisionadores"
+    }
+  },
+  "resultados": [
+    {
+      "site": "puente_catedral",
+      "label": "puente_catedral",
+      "gx1": {
+        "avgMs": 8.27,
+        "medianMs": 8.4,
+        "minMs": 7.1,
+        "maxMs": 9.7,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 1992,
+        "triangles": 403866,
+        "geometries": 331,
+        "textures": 46,
+        "gx": 1,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "gx0": {
+        "avgMs": 2.74,
+        "medianMs": 2.6,
+        "minMs": 2.4,
+        "maxMs": 3.8,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 619,
+        "triangles": 124048,
+        "geometries": 332,
+        "textures": 46,
+        "gx": 0,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "captureGx1": "capturas/01_puente_catedral_gx1.png",
+      "captureGx0": "capturas/01_puente_catedral_gx0.png"
+    },
+    {
+      "site": "calle_casco",
+      "label": "calle_casco",
+      "gx1": {
+        "avgMs": 6.27,
+        "medianMs": 5.6,
+        "minMs": 5.1,
+        "maxMs": 8.8,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 1203,
+        "triangles": 387096,
+        "geometries": 332,
+        "textures": 46,
+        "gx": 1,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "gx0": {
+        "avgMs": 2.42,
+        "medianMs": 2.4,
+        "minMs": 2,
+        "maxMs": 3.1,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 435,
+        "triangles": 119987,
+        "geometries": 332,
+        "textures": 46,
+        "gx": 0,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "captureGx1": "capturas/02_calle_casco_gx1.png",
+      "captureGx0": "capturas/02_calle_casco_gx0.png"
+    },
+    {
+      "site": "puerta_muralla",
+      "label": "puerta_muralla",
+      "gx1": {
+        "avgMs": 8.23,
+        "medianMs": 7.8,
+        "minMs": 6.6,
+        "maxMs": 12.5,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 1934,
+        "triangles": 401970,
+        "geometries": 332,
+        "textures": 46,
+        "gx": 1,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "gx0": {
+        "avgMs": 2.69,
+        "medianMs": 2.6,
+        "minMs": 2.2,
+        "maxMs": 4.1,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 607,
+        "triangles": 123664,
+        "geometries": 332,
+        "textures": 46,
+        "gx": 0,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "captureGx1": "capturas/03_puerta_muralla_gx1.png",
+      "captureGx0": "capturas/03_puerta_muralla_gx0.png"
+    },
+    {
+      "site": "castillo",
+      "label": "castillo",
+      "gx1": {
+        "avgMs": 5.28,
+        "medianMs": 4.9,
+        "minMs": 4.4,
+        "maxMs": 6.6,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 972,
+        "triangles": 363674,
+        "geometries": 332,
+        "textures": 46,
+        "gx": 1,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "gx0": {
+        "avgMs": 2.28,
+        "medianMs": 2.2,
+        "minMs": 1.8,
+        "maxMs": 3.2,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 414,
+        "triangles": 116906,
+        "geometries": 332,
+        "textures": 46,
+        "gx": 0,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "captureGx1": "capturas/04_castillo_gx1.png",
+      "captureGx0": null
+    },
+    {
+      "site": "plaza_catedral",
+      "label": "plaza_catedral",
+      "gx1": {
+        "avgMs": 5.84,
+        "medianMs": 5.3,
+        "minMs": 4.3,
+        "maxMs": 8.2,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 920,
+        "triangles": 369388,
+        "geometries": 332,
+        "textures": 46,
+        "gx": 1,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "gx0": {
+        "avgMs": 3.05,
+        "medianMs": 3.1,
+        "minMs": 2,
+        "maxMs": 5.3,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 405,
+        "triangles": 119587,
+        "geometries": 332,
+        "textures": 46,
+        "gx": 0,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "captureGx1": "capturas/05_plaza_catedral_gx1.png",
+      "captureGx0": null
+    },
+    {
+      "site": "rio_duero",
+      "label": "rio_duero",
+      "gx1": {
+        "avgMs": 7.25,
+        "medianMs": 7.1,
+        "minMs": 6.5,
+        "maxMs": 8.6,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 1872,
+        "triangles": 401306,
+        "geometries": 332,
+        "textures": 46,
+        "gx": 1,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "gx0": {
+        "avgMs": 2.78,
+        "medianMs": 2.6,
+        "minMs": 2.3,
+        "maxMs": 3.7,
+        "frames": 18,
+        "warmup": 6,
+        "method": "media de renders consecutivos; tras cada render se ejecuta gl.readPixels(1x1) para esperar a la GPU/cola WebGL. Incluye CPU JS + serialización GPU, no compositor ni VSYNC.",
+        "drawCalls": 589,
+        "triangles": 123408,
+        "geometries": 332,
+        "textures": 46,
+        "gx": 0,
+        "width": 960,
+        "height": 540,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "captureGx1": "capturas/06_rio_duero_gx1.png",
+      "captureGx0": null
+    }
+  ]
+}
