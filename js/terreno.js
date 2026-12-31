@@ -1,4 +1,4 @@
-import { clamp } from './util.js';
+import { clamp } from './util.js?v=62680b4';
 
 async function gunzip(bytes) {
   if (!('DecompressionStream' in window)) throw new Error('Este navegador no admite DecompressionStream gzip');

@@ -109,7 +109,7 @@ El presupuesto era orientativo de 33 ms por fotograma. Las mediciones locales qu
 ## Técnica y rendimiento
 
 - Three.js `0.170.0` fijado por importmap desde jsDelivr.
-- Sin bundler: módulos ES servidos directamente por GitHub Pages.
+- Sin bundler: módulos ES servidos directamente por GitHub Pages, con query de versión en los imports locales para evitar mezclas de caché tras publicar.
 - Texturas PBR CC0 de Poly Haven en `texturas/`, optimizadas a 512 px por `tools/descargar_texturas.py`; ventanas y puertas usan texturas canvas específicas encima de esa base.
 - Geometría fusionada con atributos de color y UV; ventanas, puertas, marcos, canecillos, balcones, farolas y árboles mediante instancing.
 - Mundo de colisiones con hash espacial de 10 m.

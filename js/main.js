@@ -6,11 +6,11 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { crearMateriales } from './materiales.js';
-import { construirMundo, AGUA_Y } from './mundo.js';
-import { Jugador } from './jugador.js';
-import { cargarDatos } from './terreno.js';
-import { clamp } from './util.js';
+import { crearMateriales } from './materiales.js?v=62680b4';
+import { construirMundo, AGUA_Y } from './mundo.js?v=62680b4';
+import { Jugador } from './jugador.js?v=62680b4';
+import { cargarDatos } from './terreno.js?v=62680b4';
+import { clamp } from './util.js?v=62680b4';
 
 window.__ZAMORA_ERRORS = [];
 window.addEventListener('error', (e) => window.__ZAMORA_ERRORS.push(String(e.message || e.error)));

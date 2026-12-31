@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-31T00:00:37.861Z",
+  "fecha": "2026-12-31T00:06:20.423Z",
   "url": "http://127.0.0.1:8137/index.html",
   "viewport": {
     "width": 960,
@@ -179,7 +179,7 @@
   },
   "consoleMessages": [],
   "controles": {
-    "keyDisplacementMetersIn05s": 2.188,
+    "keyDisplacementMetersIn05s": 2.257,
     "beforeKey": {
       "x": 185,
       "y": -19.95999984741211,
@@ -191,8 +191,8 @@
     },
     "afterKey": {
       "x": 185,
-      "y": -20.44203208091033,
-      "z": 427.8119440061594,
+      "y": -20.457578021501718,
+      "z": 427.74265451185335,
       "yaw": 0,
       "pitch": 0.08,
       "flying": false,
@@ -259,7 +259,7 @@
       "site": "puente_catedral",
       "label": "puente_catedral",
       "gx1": {
-        "avgMs": 11.04,
+        "avgMs": 11.32,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 227,
@@ -269,7 +269,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 4.8,
+        "avgMs": 4.62,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 82,
@@ -285,7 +285,7 @@
       "site": "catedral_cimborrio",
       "label": "catedral_cimborrio",
       "gx1": {
-        "avgMs": 11.14,
+        "avgMs": 10.81,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 205,
@@ -295,7 +295,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 4.28,
+        "avgMs": 4.34,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 60,
@@ -311,7 +311,7 @@
       "site": "castillo_murallas",
       "label": "castillo_murallas",
       "gx1": {
-        "avgMs": 10.44,
+        "avgMs": 11.07,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 161,
@@ -321,7 +321,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 4.78,
+        "avgMs": 4.61,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 36,
@@ -337,7 +337,7 @@
       "site": "calle_casco",
       "label": "calle_casco",
       "gx1": {
-        "avgMs": 11.71,
+        "avgMs": 11.47,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 205,
@@ -347,7 +347,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 4.61,
+        "avgMs": 5.56,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 73,
@@ -363,7 +363,7 @@
       "site": "vista_general",
       "label": "vista_general",
       "gx1": {
-        "avgMs": 11,
+        "avgMs": 11.05,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 221,
@@ -373,7 +373,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 5.07,
+        "avgMs": 4.7,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 79,

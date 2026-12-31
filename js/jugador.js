@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { clamp } from './util.js';
-import { AGUA_Y } from './mundo.js';
+import { clamp } from './util.js?v=62680b4';
+import { AGUA_Y } from './mundo.js?v=62680b4';
 
 export class Jugador {
   constructor(camera, dom, collision, terreno, bridge) {

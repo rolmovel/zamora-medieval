@@ -93,18 +93,18 @@ Licencias nuevas: las cinco familias de texturas son CC0 1.0 Universal de Poly H
 
 - `ok: true`.
 - Sin errores JavaScript ni errores de consola.
-- Desplazamiento peatonal con `W` en 0,5 s: 2,188 m.
+- Desplazamiento peatonal con `W` en 0,5 s: 2,257 m.
 - Ruta peatonal puente → casco: `routeSuccess: true`.
 - Escena completa con detalle urbano: 58.942 ventanas, 4.754 puertas, 4.614 balcones, 92.658 canecillos, 600 farolas y 849 árboles instanciados.
 - Draw calls: 161–227 con GX ON; 36–82 con GX OFF.
 
 | Vista | GX ON ms | GX OFF ms | Draw calls ON | Draw calls OFF |
 |---|---:|---:|---:|---:|
-| Puente/Duero/perfil | 11,04 | 4,80 | 227 | 82 |
-| Catedral/cimborrio | 11,14 | 4,28 | 205 | 60 |
-| Castillo/murallas | 10,44 | 4,78 | 161 | 36 |
-| Rúa de los Francos | 11,71 | 4,61 | 205 | 73 |
-| Vista general | 11,00 | 5,07 | 221 | 79 |
+| Puente/Duero/perfil | 11,32 | 4,62 | 227 | 82 |
+| Catedral/cimborrio | 10,81 | 4,34 | 205 | 60 |
+| Castillo/murallas | 11,07 | 4,61 | 161 | 36 |
+| Rúa de los Francos | 11,47 | 5,56 | 205 | 73 |
+| Vista general | 11,05 | 4,70 | 221 | 79 |
 
 `node tools/verificar_vuelo_calles.mjs` en local:
 
