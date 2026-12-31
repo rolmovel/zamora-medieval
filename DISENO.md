@@ -65,7 +65,7 @@ No se aplicó LOD/anillos ni se redujo el radio porque el presupuesto de ms sigu
 ## Construcción
 
 - **Relieve:** `relieve.json` se decodifica en `js/terreno.js`; la malla sigue el MDT05 suavizado por la herramienta. Bajo cada edificio se allana el terreno dentro de su huella para evitar que asome por el suelo.
-- **Casas:** cada huella limpia se extruye y coloca sobre el punto más bajo de su perímetro. Altura: plantas × 2,8 m + 0,6 m. La geometría se fusiona por material; no hay una malla por casa. Las fachadas usan piedra, encalado o entramado con variación determinista por huella, tejados inclinados, ventanas y puertas instanciadas. Las cubiertas se limitan explícitamente según planta, área y longitud de huella.
+- **Casas:** cada huella limpia se extruye y coloca sobre el punto más bajo de su perímetro. Altura: plantas × 2,8 m + 0,6 m. La geometría se fusiona por material; no hay una malla por casa. Las fachadas usan piedra o encalado PBR con variación determinista por huella, tejados de teja, zócalo de sillería, aleros con canecillos, ventanas y puertas instanciadas con marco/vidrio/carpintería, y balcones de madera con barandilla en una parte de las plantas altas. Las cubiertas se limitan explícitamente según planta, área y longitud de huella.
 - **Calles:** las vías OSM se convierten en tres capas horizontales: base/acera clara, calzada oscura de empedrado y cantos de piedra. Las plazas cerradas se triangulan como superficie y reciben borde. Esta separación visual es deliberada para que la red se lea a pie aunque el terreno urbano tenga un color parecido.
 - **Agua:** el Duero se deriva del trazado OSM de agua como una cinta ancha animada. En GX usa `Reflector`; sin GX usa una superficie translúcida.
 - **Murallas:** solo se levantan los trazados OSM cuyo nombre contiene “muralla”, con almenas, puertas en pasos principales y colisión.
@@ -101,8 +101,8 @@ Modo vuelo:
 
 El interruptor `G` y el botón visible alternan:
 
-- **GX ON:** sombras suaves, SSAO, bloom, gradación de color, niebla y agua reflectante.
-- **GX OFF:** render base sin postproceso ni reflejo de agua.
+- **GX ON:** sol bajo cálido con PCF suave, luz hemisférica fría, SSAO, MSAA ×4, bloom contenido, gradación cálida con viñeta, niebla ligera y agua reflectante con rizado.
+- **GX OFF:** render base sin postproceso, sombras ni reflejo de agua para comparar plano vs GX.
 
 El presupuesto era orientativo de 33 ms por fotograma. Las mediciones locales quedan muy por debajo; ver `INFORME.md`.
 
@@ -110,8 +110,8 @@ El presupuesto era orientativo de 33 ms por fotograma. Las mediciones locales qu
 
 - Three.js `0.170.0` fijado por importmap desde jsDelivr.
 - Sin bundler: módulos ES servidos directamente por GitHub Pages.
-- Texturas PBR procedurales horneadas en canvas (`js/materiales.js`); no se publica la ortofoto como textura.
-- Geometría fusionada con atributos de color y UV; ventanas/puertas mediante instancing.
+- Texturas PBR CC0 de Poly Haven en `texturas/`, optimizadas a 512 px por `tools/descargar_texturas.py`; ventanas y puertas usan texturas canvas específicas encima de esa base.
+- Geometría fusionada con atributos de color y UV; ventanas, puertas, marcos, canecillos, balcones, farolas y árboles mediante instancing.
 - Mundo de colisiones con hash espacial de 10 m.
 - Medición por `window.ZAMORA.measureFrames()` con `gl.readPixels()` para esperar a la GPU.
 - Verificación automatizada con `tools/medir.mjs` y `tools/verificar_vuelo_calles.mjs` usando Chrome real y Puppeteer.
@@ -123,7 +123,7 @@ El presupuesto era orientativo de 33 ms por fotograma. Las mediciones locales qu
 - No hay interiores.
 - El despeje viario recorta datos catastrales para jugabilidad; no es un producto cartográfico/legal.
 - `path`, `track` y `cycleway` no se despejan para evitar abrir corredores artificiales por ribera y huertas.
-- La vegetación sigue siendo esquemática.
+- La vegetación y el mobiliario urbano son esquemáticos e instanciados, no reproducciones individuales.
 - El cauce MDT05/OSM es simplificado; la lámina de agua y los arcos aproximan la relación puente-río.
 - La selección de murallas depende de los nombres OSM; otros `barrier=wall` modernos se descartan deliberadamente.
 
@@ -135,4 +135,5 @@ La atribución aparece visible en el HUD y está completa en `licencias.txt` y `
 - Calles, agua, murallas y lugares: © colaboradores de OpenStreetMap, ODbL 1.0, modificado; `mapa.json` derivado se ofrece con ODbL 1.0.
 - Relieve: MDT05 IGN, CC BY 4.0 scne.es, transformado.
 - PNOA: usada solo para comprobación, CC BY 4.0 scne.es; no se publica como textura.
+- Texturas PBR: Poly Haven, CC0 1.0 Universal; detalle en `texturas/texturas.json`.
 - Three.js 0.170.0: MIT.

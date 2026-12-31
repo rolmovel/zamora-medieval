@@ -1,0 +1,151 @@
+{
+  "fuente": "Poly Haven (https://polyhaven.com/), texturas CC0 1.0 Universal",
+  "licencia": "https://polyhaven.com/license",
+  "optimizacion": "descargadas a 1k JPG y reexportadas a 512 px JPG para web",
+  "assets": {
+    "piedra": {
+      "id": "medieval_blocks_05",
+      "url": "https://polyhaven.com/a/medieval_blocks_05",
+      "mapas": {
+        "diff": {
+          "archivo": "piedra_diff.jpg",
+          "md5_origen": "7fc360bf68834292488994c0b67a4fcc",
+          "bytes_origen": 653290,
+          "bytes_web": 72079
+        },
+        "nor": {
+          "archivo": "piedra_nor.jpg",
+          "md5_origen": "008033853b58b22d7ebcb7346af9b22e",
+          "bytes_origen": 1167772,
+          "bytes_web": 119721
+        },
+        "rough": {
+          "archivo": "piedra_rough.jpg",
+          "md5_origen": "a50e5c0adc69fa1c24e79d2d59332160",
+          "bytes_origen": 184576,
+          "bytes_web": 26507
+        },
+        "ao": {
+          "archivo": "piedra_ao.jpg",
+          "md5_origen": "a55ee3f80193433a74a43b25d5affa95",
+          "bytes_origen": 461085,
+          "bytes_web": 78215
+        }
+      }
+    },
+    "yeso": {
+      "id": "medieval_wall_01",
+      "url": "https://polyhaven.com/a/medieval_wall_01",
+      "mapas": {
+        "diff": {
+          "archivo": "yeso_diff.jpg",
+          "md5_origen": "68de2124c203e297a89677ce0c52dc99",
+          "bytes_origen": 598413,
+          "bytes_web": 62839
+        },
+        "nor": {
+          "archivo": "yeso_nor.jpg",
+          "md5_origen": "00b700de2ffcf17ab81bfde53d767c3a",
+          "bytes_origen": 861497,
+          "bytes_web": 89409
+        },
+        "rough": {
+          "archivo": "yeso_rough.jpg",
+          "md5_origen": "47e3244b677fbe3954e0514dfcb932c1",
+          "bytes_origen": 193794,
+          "bytes_web": 27764
+        },
+        "ao": {
+          "archivo": "yeso_ao.jpg",
+          "md5_origen": "ff40397581e027ea27165dd303613cb9",
+          "bytes_origen": 352172,
+          "bytes_web": 57879
+        }
+      }
+    },
+    "teja": {
+      "id": "clay_roof_tiles_02",
+      "url": "https://polyhaven.com/a/clay_roof_tiles_02",
+      "mapas": {
+        "diff": {
+          "archivo": "teja_diff.jpg",
+          "md5_origen": "43c45fa3ac4c68ffb28aa813cec32608",
+          "bytes_origen": 903929,
+          "bytes_web": 71112
+        },
+        "nor": {
+          "archivo": "teja_nor.jpg",
+          "md5_origen": "9e24ddc6fbf048291f8e24bfb1f16e6d",
+          "bytes_origen": 990101,
+          "bytes_web": 94430
+        },
+        "rough": {
+          "archivo": "teja_rough.jpg",
+          "md5_origen": "f26a67aa20fbdcb7b70b85ccf4153245",
+          "bytes_origen": 341520,
+          "bytes_web": 20731
+        },
+        "ao": {
+          "archivo": "teja_ao.jpg",
+          "md5_origen": "d3a385916cd071a2449445c8448f7184",
+          "bytes_origen": 577838,
+          "bytes_web": 55099
+        }
+      }
+    },
+    "madera": {
+      "id": "medieval_wood",
+      "url": "https://polyhaven.com/a/medieval_wood",
+      "mapas": {
+        "diff": {
+          "archivo": "madera_diff.jpg",
+          "md5_origen": "6c464ccb8e5dc5b1ab1b93c05dcc4a8c",
+          "bytes_origen": 747216,
+          "bytes_web": 85974
+        },
+        "nor": {
+          "archivo": "madera_nor.jpg",
+          "md5_origen": "f392a90a1e5155b0cfdc0c9534275594",
+          "bytes_origen": 827061,
+          "bytes_web": 60303
+        },
+        "rough": {
+          "archivo": "madera_rough.jpg",
+          "md5_origen": "ee1e5705fcd50448260e994cb09675cd",
+          "bytes_origen": 321025,
+          "bytes_web": 38318
+        },
+        "ao": {
+          "archivo": "madera_ao.jpg",
+          "md5_origen": "8293f93f52b529dadedf234062c38ef6",
+          "bytes_origen": 363919,
+          "bytes_web": 51428
+        }
+      }
+    },
+    "empedrado": {
+      "id": "cobblestone_floor_001",
+      "url": "https://polyhaven.com/a/cobblestone_floor_001",
+      "mapas": {
+        "diff": {
+          "archivo": "empedrado_diff.jpg",
+          "md5_origen": "ce056f65334ad835deef495c35e0b3c4",
+          "bytes_origen": 626906,
+          "bytes_web": 69405
+        },
+        "nor": {
+          "archivo": "empedrado_nor.jpg",
+          "md5_origen": "3e3bf070a31166ef8c55f9bea4cc8688",
+          "bytes_origen": 995098,
+          "bytes_web": 97025
+        },
+        "rough": {
+          "archivo": "empedrado_rough.jpg",
+          "md5_origen": "8fd10817ba9e8724b3a011eb5e4ce513",
+          "bytes_origen": 403395,
+          "bytes_web": 56742
+        }
+      }
+    }
+  }
+}

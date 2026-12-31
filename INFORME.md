@@ -71,6 +71,20 @@ Controles exactos:
 - HUD y botón siempre visibles: `VUELO OFF/ON (F)` y línea de controles exactos.
 - Táctil: ya existían mitad izquierda para andar y mitad derecha para mirar. Añadidos botón de vuelo y botones circulares táctiles `▲`/`▼` para subir/bajar.
 
+## Pasada de realismo web
+
+Tras la revisión visual («aspecto Doom») se mantuvo WebGL2 y se aplicó una pasada explícita de realismo:
+
+- Luz y cielo: sol bajo cálido, sombras PCF suaves, luz hemisférica fría, cielo con gradiente, disco solar y cirros suaves, niebla reducida a `0.00042` con GX ON y `0.00008` con GX OFF.
+- Postproceso GX ON: MSAA ×4 en el render target, SSAO ajustado, bloom contenido, gradación cálida y viñeta suave. GX OFF conserva el render plano para comparación.
+- Materiales: texturas PBR CC0 de Poly Haven aplicadas a piedra, encalado, teja, madera, empedrado/calzada, acera y bordes. Incluyen difuso, normal y rugosidad; los cuatro primeros juegos también incluyen AO. Procedencia e hashes en `texturas/texturas.json`.
+- Fachadas: zócalo de piedra, imposta bajo alero, aleros salientes, canecillos, ventanas con marco/vidrio/carpintería, una variante con contraventanas, puertas con tablones/herrajes, balcones de madera con barandilla y variación cromática por huella.
+- Calle y entorno: empedrado PBR, acera/borde contrastados, 600 farolas de época y 849 árboles instanciados en zonas verdes; Duero con `Reflector` y capa de rizado en GX.
+- Instancing usado para ventanas, puertas, marcos, canecillos, balcones, barandillas, farolas y árboles, de modo que los detalles no añaden miles de draw calls.
+- Revisión visual propia: el resultado sigue siendo una reconstrucción estilizada, no fotogrametría; aun así ya no se lee como una retícula plana de cajas y huecos negros en las capturas de calle/fachada revisadas.
+
+Licencias nuevas: las cinco familias de texturas son CC0 1.0 Universal de Poly Haven (`medieval_blocks_05`, `medieval_wall_01`, `clay_roof_tiles_02`, `medieval_wood`, `cobblestone_floor_001`), optimizadas a 512 px. La atribución aparece en el HUD, `licencias.txt`, `webdatos/citas.txt` y `DISENO.md`.
+
 ## PROBADO
 
 ### Pruebas locales automáticas
@@ -79,18 +93,18 @@ Controles exactos:
 
 - `ok: true`.
 - Sin errores JavaScript ni errores de consola.
-- Desplazamiento peatonal con `W` en 0,5 s: 2,257 m.
+- Desplazamiento peatonal con `W` en 0,5 s: 2,188 m.
 - Ruta peatonal puente → casco: `routeSuccess: true`.
-- Triángulos visibles: 1.764.400–1.772.000 con GX ON; 635.893–642.757 con GX OFF.
-- Draw calls: 119–185 con GX ON; 24–70 con GX OFF.
+- Escena completa con detalle urbano: 58.942 ventanas, 4.754 puertas, 4.614 balcones, 92.658 canecillos, 600 farolas y 849 árboles instanciados.
+- Draw calls: 161–227 con GX ON; 36–82 con GX OFF.
 
 | Vista | GX ON ms | GX OFF ms | Draw calls ON | Draw calls OFF |
 |---|---:|---:|---:|---:|
-| Puente/Duero/perfil | 5,57 | 2,15 | 185 | 70 |
-| Catedral/cimborrio | 4,98 | 1,47 | 161 | 48 |
-| Castillo/murallas | 4,36 | 1,41 | 119 | 24 |
-| Rúa de los Francos | 4,94 | 3,00 | 163 | 61 |
-| Vista general | 4,93 | 3,23 | 179 | 67 |
+| Puente/Duero/perfil | 11,04 | 4,80 | 227 | 82 |
+| Catedral/cimborrio | 11,14 | 4,28 | 205 | 60 |
+| Castillo/murallas | 10,44 | 4,78 | 161 | 36 |
+| Rúa de los Francos | 11,71 | 4,61 | 205 | 73 |
+| Vista general | 11,00 | 5,07 | 221 | 79 |
 
 `node tools/verificar_vuelo_calles.mjs` en local:
 
@@ -99,11 +113,11 @@ Controles exactos:
   - Rúa de los Francos (`living_street` y `pedestrian`).
   - Calle del Troncoso.
   - Accesos `living_street` de Plaza de la Catedral.
-- Ascenso con `Espacio`: +50,59 m en 5 s.
-- Avance horizontal con `W`: 9,77 m en 1 s.
-- Descenso con `C`: -9,94 m en 1 s.
+- Ascenso con `Espacio`: +50,42 m en 5 s.
+- Avance horizontal con `W`: 9,70 m en 1 s.
+- Descenso con `C`: -9,77 m en 1 s.
 - Aterrizaje: completado, `flying=false`, `landing=false`, punto final no bloqueado.
-- Medición en vista aérea GX ON: 7,33 ms, 205 draw calls.
+- Medición en vista aérea GX ON: 11,17 ms.
 - Sin errores JavaScript ni errores de consola.
 
 Emulación táctil Chromium/Android 390×700:
@@ -116,8 +130,11 @@ Emulación táctil Chromium/Android 390×700:
 
 - `capturas/comparativa_troncoso_antes_despues.png`: antes una fachada cerraba el paso de Troncoso; ahora se ve el paso abierto. Esta es la comparación más clara del problema.
 - `capturas/comparativa_calle_antes_despues.png`: comparación en Rúa de los Francos/casco.
-- `capturas/06_calle_libre_gx1.png`: calle a pie con calzada y bordes reconocibles.
-- `capturas/07_vuelo_catedral_puente.png`: vuelo con catedral en primer plano, ciudad, Duero y Puente de Piedra al fondo; HUD visible y sin pantalla negra.
+- `capturas/06_calle_libre_gx1.png`: calle a pie con calzada y bordes reconocibles, farolas y fachadas con detalle.
+- `capturas/realismo_detalle_fachada_gx1.png`: detalle cercano de zócalo, marcos, balcones, aleros/canecillos y textura PBR.
+- `capturas/07_vuelo_catedral_puente.png`: vuelo con catedral en primer plano, ciudad y Duero reflectante al fondo; HUD visible y sin pantalla negra.
+- `capturas/04_calle_casco_gx0.png` y `capturas/04_calle_casco_gx1.png`: mismo encuadre plano vs GX.
+- `capturas/realismo_antes_calle_gx1.png` frente a `capturas/06_calle_libre_gx1.png`: comparación visual antes/después de la pasada de realismo.
 - `capturas/08_tras_aterrizaje.png`: modo a pie tras aterrizar, HUD en `VUELO OFF`.
 - `capturas/diagnostico_cuadrante_despeje_pnoa.png`: comprobación PNOA/OSM del cuadrante de trabajo.
 - `capturas/mediciones.json` y `capturas/verificacion_vuelo_calles.json`: datos completos.
@@ -127,9 +144,10 @@ Emulación táctil Chromium/Android 390×700:
 - Verificación pública en GitHub Pages: pendiente hasta el push/propagación de esta entrega; se actualizará después si difiere de la local.
 - No se ha probado en un móvil físico. Solo hay emulación táctil en Chromium.
 - No se ha probado en Firefox, Safari ni hardware de gama baja.
+- No se migró a WebGPU: se mantuvo WebGL2 por compatibilidad.
 - La medición de rendimiento es local a este PC y a 960×540; no garantiza 60 fps en otros equipos.
 - El despeje viario es una transformación jugable: cuando OSM y Catastro discrepan, se abre el corredor OSM aunque eso recorte una fachada catastral real. No afirma propiedad ni anchura legal de calles.
-- Las fachadas, ventanas, entramados, puertas y detalles medievales siguen siendo procedurales sobre planta real, no documentación arquitectónica casa a casa.
+- Las fachadas, ventanas, balcones, puertas y detalles medievales son procedurales sobre planta real, aunque usan texturas PBR CC0; no son documentación arquitectónica casa a casa.
 - No existen interiores ni simulación de población/animales.
 - `path`, `track` y `cycleway` no se despejan; algunos senderos no urbanos pueden seguir bloqueados.
 - En vuelo se pueden atravesar edificios intencionadamente. El aterrizaje sí termina en suelo libre, pero el desplazamiento horizontal de descenso no evita volar sobre/por geometría intermedia.

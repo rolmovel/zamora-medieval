@@ -199,7 +199,7 @@ function makeMaterialSet(name, kind, baseA, baseB, seed, roughBase = 0.82) {
   return material;
 }
 
-export function crearMateriales() {
+function crearMaterialesBase() {
   const piedra = makeMaterialSet('arenisca_dorada', 'piedra', '#8f6a3e', '#d0aa6d', SEMILLA + 1, 0.84);
   const silleria = makeMaterialSet('silleria_defensiva', 'silleria', '#66543d', '#aa8757', SEMILLA + 2, 0.88);
   const teja = makeMaterialSet('teja_zamorana', 'teja', '#74301f', '#c86643', SEMILLA + 3, 0.72);
@@ -213,23 +213,33 @@ export function crearMateriales() {
   const ce = document.createElement('canvas');
   ce.width = ce.height = 256;
   const xe = ce.getContext('2d');
-  xe.fillStyle = '#c8b083';
+  xe.fillStyle = '#d0bd96';
   xe.fillRect(0, 0, 256, 256);
   const im = xe.getImageData(0, 0, 256, 256);
   for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
     const i = (y * 256 + x) * 4;
-    const n = 0.86 + periodicFbm(x / 256, y / 256, 32, 2, SEMILLA + 91) * 0.24;
+    const n = 0.88 + periodicFbm(x / 256, y / 256, 32, 2, SEMILLA + 91) * 0.20;
     im.data[i] *= n; im.data[i + 1] *= n; im.data[i + 2] *= n;
   }
   xe.putImageData(im, 0, 0);
-  xe.fillStyle = '#3a2417';
-  for (const x of [0, 122, 244]) xe.fillRect(x, 0, 12, 256);
-  xe.fillRect(0, 0, 256, 10);
-  xe.fillRect(0, 122, 256, 11);
-  xe.fillRect(0, 246, 256, 10);
-  xe.strokeStyle = '#3a2417';
-  xe.lineWidth = 9;
-  xe.beginPath(); xe.moveTo(10, 126); xe.lineTo(124, 8); xe.moveTo(132, 126); xe.lineTo(246, 8); xe.stroke();
+  for (const x of [0, 122, 244]) {
+    const grad = xe.createLinearGradient(x, 0, x + 12, 0);
+    grad.addColorStop(0, '#4c2f1d');
+    grad.addColorStop(0.52, '#70462c');
+    grad.addColorStop(1, '#3d2416');
+    xe.fillStyle = grad;
+    xe.fillRect(x, 0, 12, 256);
+  }
+  for (const y of [0, 122, 246]) {
+    const grad = xe.createLinearGradient(0, y, 0, y + 10);
+    grad.addColorStop(0, '#69412a');
+    grad.addColorStop(0.55, '#4d2f1e');
+    grad.addColorStop(1, '#2f1c12');
+    xe.fillStyle = grad;
+    xe.fillRect(0, y, 256, 10);
+  }
+  xe.fillStyle = 'rgba(38,22,12,.28)';
+  for (let x = 8; x < 250; x += 22) xe.fillRect(x, 0, 1.5, 256);
   const texEnt = new THREE.CanvasTexture(ce);
   texEnt.colorSpace = THREE.SRGBColorSpace;
   texEnt.wrapS = texEnt.wrapT = THREE.RepeatWrapping;
@@ -242,6 +252,8 @@ export function crearMateriales() {
   const tronco = new THREE.MeshStandardMaterial({ color: 0x4a2e1d, roughness: 0.9, metalness: 0 });
   const hoja = new THREE.MeshStandardMaterial({ color: 0x4d682e, roughness: 0.88, metalness: 0 });
   const aguaSimple = new THREE.MeshStandardMaterial({ color: 0x2f6f80, emissive: 0x06242a, roughness: 0.34, metalness: 0, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
+  const farol = new THREE.MeshStandardMaterial({ color: 0xffc77a, emissive: 0xff8c2e, emissiveIntensity: 1.15, roughness: 0.42, metalness: 0 });
+  const hierro = new THREE.MeshStandardMaterial({ color: 0x1d1914, roughness: 0.72, metalness: 0.35 });
   for (const m of [piedra, silleria, teja, madera, yeso, entramado, empedrado, escamas]) m.side = THREE.DoubleSide;
   empedrado.polygonOffset = true;
   empedrado.polygonOffsetFactor = -1;
@@ -263,5 +275,208 @@ export function crearMateriales() {
     m.polygonOffsetUnits = -1;
   }
 
-  return { piedra, silleria, teja, madera, empedrado, tierra, hierba, escamas, yeso, entramado, oscuro, vidrio, hierbaSimple, tronco, hoja, aguaSimple, calzada, acera, borde };
+  return { piedra, silleria, teja, madera, empedrado, tierra, hierba, escamas, yeso, entramado, oscuro, vidrio, hierbaSimple, tronco, hoja, aguaSimple, calzada, acera, borde, farol, hierro };
+}
+
+function loadTexture(loader, url, srgb = false) {
+  return new Promise((resolve, reject) => {
+    loader.load(url, (texture) => {
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.anisotropy = 8;
+      if (srgb) texture.colorSpace = THREE.SRGBColorSpace;
+      texture.needsUpdate = true;
+      resolve(texture);
+    }, undefined, reject);
+  });
+}
+
+async function cargarSetPolyHaven(loader, nombre, conAO = true) {
+  const [map, normalMap, roughnessMap, aoMap] = await Promise.all([
+    loadTexture(loader, `texturas/${nombre}_diff.jpg`, true),
+    loadTexture(loader, `texturas/${nombre}_nor.jpg`),
+    loadTexture(loader, `texturas/${nombre}_rough.jpg`),
+    conAO ? loadTexture(loader, `texturas/${nombre}_ao.jpg`) : Promise.resolve(null)
+  ]);
+  return { map, normalMap, roughnessMap, aoMap };
+}
+
+function aplicarSetReal(material, set, { color = 0xffffff, normalScale = 0.72, aoIntensity = 0.34 } = {}) {
+  material.map = set.map;
+  material.normalMap = set.normalMap;
+  material.roughnessMap = set.roughnessMap;
+  material.aoMap = set.aoMap || null;
+  material.aoMapIntensity = aoIntensity;
+  material.normalScale.set(normalScale, normalScale);
+  material.roughness = 1;
+  material.metalness = 0;
+  material.color.set(color);
+  material.needsUpdate = true;
+}
+
+function texturaVentana(contraventanas = false) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 320;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, 256, 320);
+
+  // Marco de piedra irregular, hueco oscuro y junta profunda.
+  x.fillStyle = '#d0bb8e';
+  x.fillRect(30, 12, 196, 294);
+  x.fillStyle = '#947b57';
+  for (let i = 0; i < 42; i++) {
+    const px = 30 + hash2i(i, 3, SEMILLA + 811) * 190;
+    const py = 12 + hash2i(i, 9, SEMILLA + 811) * 288;
+    x.globalAlpha = 0.16 + hash2i(i, 5, SEMILLA) * 0.18;
+    x.fillRect(px, py, 5 + hash2i(i, 7, SEMILLA) * 14, 2 + hash2i(i, 11, SEMILLA) * 5);
+  }
+  x.globalAlpha = 1;
+  x.fillStyle = '#1a130d';
+  x.fillRect(50, 32, 156, 256);
+
+  // Vidrio oscuro con leve reflejo azulado y parteluz de madera.
+  const grad = x.createLinearGradient(60, 40, 190, 280);
+  grad.addColorStop(0, '#41535a');
+  grad.addColorStop(0.48, '#1d292d');
+  grad.addColorStop(1, '#0b1113');
+  x.fillStyle = grad;
+  x.fillRect(64, 48, 128, 224);
+  x.fillStyle = 'rgba(150,190,194,.28)';
+  x.beginPath();
+  x.moveTo(76, 58); x.lineTo(118, 50); x.lineTo(82, 150); x.lineTo(66, 150); x.closePath();
+  x.fill();
+  x.fillStyle = '#3b2112';
+  x.fillRect(120, 48, 13, 222);
+  x.fillRect(64, 145, 128, 12);
+
+  // Carpintería exterior.
+  x.fillStyle = '#5b351e';
+  x.fillRect(56, 38, 10, 234);
+  x.fillRect(190, 38, 10, 234);
+  x.fillRect(56, 38, 144, 10);
+  x.fillRect(56, 262, 144, 10);
+
+  if (contraventanas) {
+    for (const sx of [18, 202]) {
+      x.fillStyle = '#4c2d19';
+      x.fillRect(sx, 48, 36, 216);
+      x.fillStyle = 'rgba(18,9,4,.42)';
+      for (let y = 56; y < 255; y += 17) x.fillRect(sx + 3, y, 30, 4);
+      x.fillStyle = 'rgba(255,210,150,.14)';
+      x.fillRect(sx + 3, 51, 4, 208);
+    }
+  }
+
+  // Alféizar saliente y sombra bajo él.
+  x.fillStyle = '#d0bb8d';
+  x.fillRect(30, 286, 196, 18);
+  x.fillStyle = 'rgba(30,18,8,.45)';
+  x.fillRect(36, 304, 184, 7);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+function texturaPuerta() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 320;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, 256, 320);
+
+  // Dintel/arco de sillería y sombra interior.
+  x.fillStyle = '#b99f74';
+  x.fillRect(22, 28, 212, 286);
+  x.fillStyle = '#6d573d';
+  x.beginPath();
+  x.moveTo(46, 314);
+  x.lineTo(46, 106);
+  x.quadraticCurveTo(128, 18, 210, 106);
+  x.lineTo(210, 314);
+  x.closePath();
+  x.fill();
+
+  // Puerta de tablones con vetas, travesaños y herrajes.
+  x.fillStyle = '#3b2111';
+  x.beginPath();
+  x.moveTo(58, 314);
+  x.lineTo(58, 110);
+  x.quadraticCurveTo(128, 38, 198, 110);
+  x.lineTo(198, 314);
+  x.closePath();
+  x.fill();
+  for (let i = 0; i < 7; i++) {
+    const px = 62 + i * 19;
+    x.fillStyle = i % 2 ? '#4b2c18' : '#55331c';
+    x.fillRect(px, 104 + Math.abs(3 - i) * 7, 16, 210 - Math.abs(3 - i) * 7);
+    x.fillStyle = 'rgba(10,5,2,.45)';
+    x.fillRect(px + 14, 104, 2, 210);
+  }
+  x.fillStyle = '#2a150a';
+  x.fillRect(62, 164, 132, 15);
+  x.fillRect(62, 238, 132, 15);
+  x.fillStyle = '#171313';
+  for (const y of [170, 244]) for (const px of [72, 112, 152, 184]) {
+    x.beginPath(); x.arc(px, y, 3.2, 0, Math.PI * 2); x.fill();
+  }
+  x.fillStyle = '#101010';
+  x.fillRect(174, 188, 12, 26);
+  x.fillStyle = '#d0ba8b';
+  x.fillRect(14, 304, 228, 14);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+function materialPlanoTransparente(nombre, texture, roughness = 0.82) {
+  return new THREE.MeshStandardMaterial({
+    name: nombre,
+    map: texture,
+    alphaTest: 0.08,
+    roughness,
+    metalness: 0,
+    side: THREE.FrontSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2
+  });
+}
+
+export async function crearMateriales() {
+  const mats = crearMaterialesBase();
+  const loader = new THREE.TextureLoader();
+  const [piedraReal, yesoReal, tejaReal, maderaReal, empedradoReal] = await Promise.all([
+    cargarSetPolyHaven(loader, 'piedra'),
+    cargarSetPolyHaven(loader, 'yeso'),
+    cargarSetPolyHaven(loader, 'teja'),
+    cargarSetPolyHaven(loader, 'madera'),
+    cargarSetPolyHaven(loader, 'empedrado', false)
+  ]);
+
+  aplicarSetReal(mats.piedra, piedraReal, { normalScale: 0.82, aoIntensity: 0.42 });
+  aplicarSetReal(mats.silleria, piedraReal, { color: 0xd6ccb8, normalScale: 0.78, aoIntensity: 0.38 });
+  aplicarSetReal(mats.yeso, yesoReal, { color: 0xf1ddba, normalScale: 0.48, aoIntensity: 0.26 });
+  aplicarSetReal(mats.teja, tejaReal, { color: 0xc6b7aa, normalScale: 0.88, aoIntensity: 0.36 });
+  aplicarSetReal(mats.madera, maderaReal, { color: 0xb98b62, normalScale: 0.66, aoIntensity: 0.28 });
+  aplicarSetReal(mats.empedrado, empedradoReal, { color: 0xc9b99d, normalScale: 0.82, aoIntensity: 0.0 });
+  aplicarSetReal(mats.calzada, empedradoReal, { color: 0x9c8d78, normalScale: 0.9, aoIntensity: 0.0 });
+  aplicarSetReal(mats.acera, empedradoReal, { color: 0xd2c2a2, normalScale: 0.72, aoIntensity: 0.0 });
+  aplicarSetReal(mats.borde, piedraReal, { color: 0xd8c49c, normalScale: 0.66, aoIntensity: 0.22 });
+
+  mats.entramado.normalMap = yesoReal.normalMap;
+  mats.entramado.roughnessMap = yesoReal.roughnessMap;
+  mats.entramado.aoMap = yesoReal.aoMap;
+  mats.entramado.normalScale.set(0.34, 0.34);
+  mats.entramado.needsUpdate = true;
+  mats.ventana = materialPlanoTransparente('ventana_marco_piedra_madera', texturaVentana(false), 0.78);
+  mats.ventanaContraventana = materialPlanoTransparente('ventana_contraventanas_madera', texturaVentana(true), 0.82);
+  mats.puerta = materialPlanoTransparente('puerta_tablones_herrajes', texturaPuerta(), 0.86);
+  mats.tronco.map = maderaReal.map;
+  mats.tronco.normalMap = maderaReal.normalMap;
+  mats.tronco.roughnessMap = maderaReal.roughnessMap;
+  mats.tronco.color.set(0x8a6040);
+  mats.tronco.needsUpdate = true;
+  return mats;
 }

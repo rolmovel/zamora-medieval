@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-30T22:59:04.154Z",
+  "fecha": "2026-12-31T00:00:37.861Z",
   "url": "http://127.0.0.1:8137/index.html",
   "viewport": {
     "width": 960,
@@ -64,7 +64,7 @@
       ],
       "verticesTerreno": 90601,
       "triTerreno": 180000,
-      "triCasas": 216904,
+      "triCasas": 4101802,
       "triCalles": 84557,
       "triMurallas": 22428,
       "triCatedral": 284,
@@ -73,6 +73,12 @@
       "triPuente": 1672,
       "ventanas": 58942,
       "puertas": 4754,
+      "balcones": 4614,
+      "canecillos": 92658,
+      "arboles": 849,
+      "farolas": 600,
+      "triVegetacion": 77548,
+      "triFarolas": 25200,
       "puntosAllanados": 23858,
       "cotaCentro": 648.2364416956042,
       "desnivelMin": -28.239999771118164,
@@ -83,8 +89,8 @@
       ],
       "radio": 750
     },
-    "drawCalls": 127,
-    "triangles": 1760856
+    "drawCalls": 169,
+    "triangles": 12163264
   },
   "finalInfo": {
     "ready": true,
@@ -143,7 +149,7 @@
       ],
       "verticesTerreno": 90601,
       "triTerreno": 180000,
-      "triCasas": 216904,
+      "triCasas": 4101802,
       "triCalles": 84557,
       "triMurallas": 22428,
       "triCatedral": 284,
@@ -152,6 +158,12 @@
       "triPuente": 1672,
       "ventanas": 58942,
       "puertas": 4754,
+      "balcones": 4614,
+      "canecillos": 92658,
+      "arboles": 849,
+      "farolas": 600,
+      "triVegetacion": 77548,
+      "triFarolas": 25200,
       "puntosAllanados": 23858,
       "cotaCentro": 648.2364416956042,
       "desnivelMin": -28.239999771118164,
@@ -162,12 +174,12 @@
       ],
       "radio": 750
     },
-    "drawCalls": 67,
-    "triangles": 642613
+    "drawCalls": 79,
+    "triangles": 4506467
   },
   "consoleMessages": [],
   "controles": {
-    "keyDisplacementMetersIn05s": 2.257,
+    "keyDisplacementMetersIn05s": 2.188,
     "beforeKey": {
       "x": 185,
       "y": -19.95999984741211,
@@ -179,8 +191,8 @@
     },
     "afterKey": {
       "x": 185,
-      "y": -20.457546619290678,
-      "z": 427.74270921057337,
+      "y": -20.44203208091033,
+      "z": 427.8119440061594,
       "yaw": 0,
       "pitch": 0.08,
       "flying": false,
@@ -247,21 +259,21 @@
       "site": "puente_catedral",
       "label": "puente_catedral",
       "gx1": {
-        "avgMs": 5.57,
+        "avgMs": 11.04,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 185,
-        "triangles": 1772000,
+        "drawCalls": 227,
+        "triangles": 12174408,
         "width": 960,
         "height": 540,
         "gx": 1
       },
       "gx0": {
-        "avgMs": 2.15,
+        "avgMs": 4.8,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 70,
-        "triangles": 642757,
+        "drawCalls": 82,
+        "triangles": 4506611,
         "width": 960,
         "height": 540,
         "gx": 0
@@ -273,21 +285,21 @@
       "site": "catedral_cimborrio",
       "label": "catedral_cimborrio",
       "gx1": {
-        "avgMs": 4.98,
+        "avgMs": 11.14,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 161,
-        "triangles": 1771968,
+        "drawCalls": 205,
+        "triangles": 12174456,
         "width": 960,
         "height": 540,
         "gx": 1
       },
       "gx0": {
-        "avgMs": 1.47,
+        "avgMs": 4.28,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 48,
-        "triangles": 639797,
+        "drawCalls": 60,
+        "triangles": 4503651,
         "width": 960,
         "height": 540,
         "gx": 0
@@ -299,21 +311,21 @@
       "site": "castillo_murallas",
       "label": "castillo_murallas",
       "gx1": {
-        "avgMs": 4.36,
+        "avgMs": 10.44,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 119,
-        "triangles": 1764400,
+        "drawCalls": 161,
+        "triangles": 12166808,
         "width": 960,
         "height": 540,
         "gx": 1
       },
       "gx0": {
-        "avgMs": 1.41,
+        "avgMs": 4.78,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 24,
-        "triangles": 635893,
+        "drawCalls": 36,
+        "triangles": 4499747,
         "width": 960,
         "height": 540,
         "gx": 0
@@ -325,21 +337,21 @@
       "site": "calle_casco",
       "label": "calle_casco",
       "gx1": {
-        "avgMs": 4.94,
+        "avgMs": 11.71,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 163,
-        "triangles": 1767104,
+        "drawCalls": 205,
+        "triangles": 12169512,
         "width": 960,
         "height": 540,
         "gx": 1
       },
       "gx0": {
-        "avgMs": 3,
+        "avgMs": 4.61,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 61,
-        "triangles": 642325,
+        "drawCalls": 73,
+        "triangles": 4506179,
         "width": 960,
         "height": 540,
         "gx": 0
@@ -351,21 +363,21 @@
       "site": "vista_general",
       "label": "vista_general",
       "gx1": {
-        "avgMs": 4.93,
+        "avgMs": 11,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 179,
-        "triangles": 1771712,
+        "drawCalls": 221,
+        "triangles": 12174120,
         "width": 960,
         "height": 540,
         "gx": 1
       },
       "gx0": {
-        "avgMs": 3.23,
+        "avgMs": 5.07,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 67,
-        "triangles": 642613,
+        "drawCalls": 79,
+        "triangles": 4506467,
         "width": 960,
         "height": 540,
         "gx": 0

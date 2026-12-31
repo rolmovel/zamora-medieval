@@ -22,6 +22,12 @@ Herramienta de desarrollo/verificación, no necesaria para jugar:
 
 - puppeteer-core 26.3.0, licencia Apache-2.0.
 
-No se redistribuyen modelos, fotografías ni texturas de terceros. Las siluetas de catedral,
+Texturas PBR redistribuidas en texturas/ (optimizadas a 512 px desde originales 1k JPG):
+
+- medieval_blocks_05, medieval_wall_01, clay_roof_tiles_02, medieval_wood y
+  cobblestone_floor_001: Poly Haven, CC0 1.0 Universal
+  (https://polyhaven.com/license). Procedencia y hashes en texturas/texturas.json.
+
+Las siluetas de catedral,
 castillo, murallas y Puente de Piedra se modelan proceduralmente a partir de la geometría
 de los datos citados.

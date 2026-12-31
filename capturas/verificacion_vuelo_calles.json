@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-30T23:12:25.938Z",
+  "fecha": "2026-12-31T00:00:18.938Z",
   "url": "http://127.0.0.1:8138/index.html",
   "initial": {
     "ready": true,
@@ -58,7 +58,7 @@
       ],
       "verticesTerreno": 90601,
       "triTerreno": 180000,
-      "triCasas": 216904,
+      "triCasas": 4101802,
       "triCalles": 84557,
       "triMurallas": 22428,
       "triCatedral": 284,
@@ -67,6 +67,12 @@
       "triPuente": 1672,
       "ventanas": 58942,
       "puertas": 4754,
+      "balcones": 4614,
+      "canecillos": 92658,
+      "arboles": 849,
+      "farolas": 600,
+      "triVegetacion": 77548,
+      "triFarolas": 25200,
       "puntosAllanados": 23858,
       "cotaCentro": 648.2364416956042,
       "desnivelMin": -28.239999771118164,
@@ -77,8 +83,8 @@
       ],
       "radio": 750
     },
-    "drawCalls": 127,
-    "triangles": 1760856
+    "drawCalls": 169,
+    "triangles": 12163264
   },
   "rutas": [
     {
@@ -199,20 +205,20 @@
     },
     "duranteVuelo": {
       "x": -480,
-      "y": 51.610107656943654,
+      "y": 51.44472299284942,
       "z": 290,
       "yaw": -1.35,
       "pitch": -0.18,
       "flying": true,
       "landing": false
     },
-    "ascensoM": 50.59,
-    "horizontalM": 9.77,
-    "descensoConCM": 9.94,
+    "ascensoM": 50.42,
+    "horizontalM": 9.7,
+    "descensoConCM": 9.77,
     "despuesAterrizaje": {
-      "x": -469.737915433732,
-      "y": 2.1228600937260356,
-      "z": 287.6966164379492,
+      "x": -469.73891081453274,
+      "y": 2.1227934354399696,
+      "z": 287.69683985686186,
       "yaw": -1.35,
       "pitch": 0,
       "flying": false,
@@ -222,11 +228,11 @@
     "aterrizajeLibre": true
   },
   "medida": {
-    "avgMs": 7.33,
+    "avgMs": 11.17,
     "frames": 18,
     "warmup": 6,
-    "drawCalls": 205,
-    "triangles": 1774968,
+    "drawCalls": 247,
+    "triangles": 12177376,
     "width": 960,
     "height": 540,
     "gx": 1
@@ -243,9 +249,9 @@
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gx": 1,
     "player": {
-      "x": -469.737915433732,
-      "y": 2.1228600937260356,
-      "z": 287.6966164379492,
+      "x": -469.73891081453274,
+      "y": 2.1227934354399696,
+      "z": 287.69683985686186,
       "yaw": -1.35,
       "pitch": 0,
       "flying": false,
@@ -294,7 +300,7 @@
       ],
       "verticesTerreno": 90601,
       "triTerreno": 180000,
-      "triCasas": 216904,
+      "triCasas": 4101802,
       "triCalles": 84557,
       "triMurallas": 22428,
       "triCatedral": 284,
@@ -303,6 +309,12 @@
       "triPuente": 1672,
       "ventanas": 58942,
       "puertas": 4754,
+      "balcones": 4614,
+      "canecillos": 92658,
+      "arboles": 849,
+      "farolas": 600,
+      "triVegetacion": 77548,
+      "triFarolas": 25200,
       "puntosAllanados": 23858,
       "cotaCentro": 648.2364416956042,
       "desnivelMin": -28.239999771118164,
@@ -313,7 +325,7 @@
       ],
       "radio": 750
     },
-    "drawCalls": 205,
-    "triangles": 1774968
+    "drawCalls": 247,
+    "triangles": 12177376
   }
 }

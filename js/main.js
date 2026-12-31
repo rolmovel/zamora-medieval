@@ -34,14 +34,14 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.03;
+renderer.toneMappingExposure = 1.12;
 renderer.info.autoReset = false;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x9eb0bd, 0.00155);
+scene.fog = new THREE.FogExp2(0xb9b2a4, 0.00042);
 const camera = new THREE.PerspectiveCamera(66, window.innerWidth / window.innerHeight, 0.08, 1800);
 
-const sunDir = new THREE.Vector3(-0.46, 0.62, 0.38).normalize();
+const sunDir = new THREE.Vector3(-0.58, 0.34, 0.34).normalize();
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide,
   depthWrite: false,
@@ -56,17 +56,33 @@ const skyMat = new THREE.ShaderMaterial({
   fragmentShader: `
     varying vec3 vWorld;
     uniform vec3 sunDir;
+    float hash21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453123); }
+    float noise2(vec2 p){
+      vec2 i=floor(p), f=fract(p);
+      vec2 u=f*f*(3.0-2.0*f);
+      return mix(mix(hash21(i),hash21(i+vec2(1,0)),u.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),u.x),u.y);
+    }
+    float fbm(vec2 p){
+      float v=0.0,a=0.5;
+      for(int i=0;i<4;i++){ v+=noise2(p)*a; p*=2.03; a*=0.5; }
+      return v;
+    }
     void main(){
       vec3 d = normalize(vWorld);
       float h = clamp(d.y, -0.08, 1.0);
-      vec3 horizon = vec3(0.98, 0.69, 0.43);
-      vec3 middle = vec3(0.50, 0.68, 0.86);
-      vec3 zenith = vec3(0.13, 0.31, 0.61);
-      vec3 col = mix(horizon, middle, smoothstep(0.0, 0.28, h));
-      col = mix(col, zenith, smoothstep(0.25, 0.95, h));
+      vec3 horizon = vec3(1.0, 0.66, 0.38);
+      vec3 middle = vec3(0.53, 0.68, 0.84);
+      vec3 zenith = vec3(0.12, 0.29, 0.58);
+      vec3 col = mix(horizon, middle, smoothstep(0.0, 0.24, h));
+      col = mix(col, zenith, smoothstep(0.22, 0.95, h));
       float sun = max(dot(d, normalize(sunDir)), 0.0);
-      col += vec3(1.0,0.62,0.28) * pow(sun, 240.0) * 6.0;
-      col += vec3(1.0,0.72,0.42) * pow(sun, 8.0) * 0.25;
+      col += vec3(1.0,0.55,0.22) * pow(sun, 260.0) * 5.4;
+      col += vec3(1.0,0.66,0.34) * pow(sun, 7.0) * 0.28;
+      vec2 cuv = d.xz / max(0.18, d.y + 0.24);
+      float cirrus = fbm(cuv * 1.75 + vec2(4.0, 1.3));
+      float cloudMask = smoothstep(0.56, 0.76, cirrus) * smoothstep(0.06, 0.22, h) * (1.0 - smoothstep(0.55, 0.9, h));
+      col = mix(col, vec3(1.0,0.79,0.58), cloudMask * 0.2);
+      col = mix(col, horizon, (1.0 - smoothstep(-0.02, 0.2, h)) * 0.35);
       gl_FragColor = vec4(col, 1.0);
     }`
 });
@@ -74,19 +90,19 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 18), skyMat);
 sky.frustumCulled = false;
 scene.add(sky);
 
-const hemi = new THREE.HemisphereLight(0xc9dcff, 0x58432e, 0.62);
+const hemi = new THREE.HemisphereLight(0xc4d7ef, 0x62503c, 0.92);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffca8f, 3.1);
+const sun = new THREE.DirectionalLight(0xffc38a, 2.42);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(3072, 3072);
 sun.shadow.camera.left = -130;
 sun.shadow.camera.right = 130;
 sun.shadow.camera.top = 130;
 sun.shadow.camera.bottom = -130;
 sun.shadow.camera.near = 5;
 sun.shadow.camera.far = 310;
-sun.shadow.bias = -0.00028;
-sun.shadow.normalBias = 0.025;
+sun.shadow.bias = -0.00022;
+sun.shadow.normalBias = 0.034;
 scene.add(sun, sun.target);
 
 let composer, ssaoPass, bloomPass, gradePass;
@@ -117,7 +133,7 @@ function actualizarGX() {
   aguaSimple.visible = true;
   rippleMat.uniforms.intensidad.value = GX.v ? 1.0 : 0.35;
   sun.castShadow = GX.v === 1;
-  scene.fog.density = GX.v ? 0.00155 : 0.00035;
+  scene.fog.density = GX.v ? 0.00042 : 0.00008;
   hudGX.textContent = `GX=${GX.v} · midiendo…`;
   botonGX.textContent = `GX ${GX.v ? 'ON' : 'OFF'} (G)`;
   setTimeout(() => medir(8, 4), 40);
@@ -167,17 +183,17 @@ function configurarControlesVuelo() {
 }
 
 function configurarPostproceso() {
-  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, { type: THREE.HalfFloatType }));
+  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, { type: THREE.HalfFloatType, samples: 4 }));
   composer.addPass(new RenderPass(scene, camera));
   ssaoPass = new SSAOPass(scene, camera, window.innerWidth, window.innerHeight, 16);
-  ssaoPass.kernelRadius = 0.65;
-  ssaoPass.minDistance = 0.0008;
-  ssaoPass.maxDistance = 0.07;
+  ssaoPass.kernelRadius = 0.48;
+  ssaoPass.minDistance = 0.00055;
+  ssaoPass.maxDistance = 0.095;
   composer.addPass(ssaoPass);
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.27, 0.32, 0.9);
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.28, 0.88);
   composer.addPass(bloomPass);
   const GradeShader = {
-    uniforms: { tDiffuse: { value: null }, saturacion: { value: 1.08 }, calidez: { value: 0.028 }, vineta: { value: 0.17 } },
+    uniforms: { tDiffuse: { value: null }, saturacion: { value: 1.07 }, calidez: { value: 0.012 }, vineta: { value: 0.12 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader: `
       varying vec2 vUv;
@@ -283,7 +299,8 @@ function medir(frames = 12, warmup = 5) {
 async function init() {
   cargando.textContent = 'Descargando y montando Zamora real…';
   const { mapa, terreno } = await cargarDatos();
-  materiales = crearMateriales();
+  cargando.textContent = 'Cargando texturas PBR CC0…';
+  materiales = await crearMateriales();
   cargando.textContent = 'Extruyendo casas catastrales y trazando calles…';
   await new Promise((r) => setTimeout(r, 20));
   mundo = construirMundo(scene, materiales, mapa, terreno);
