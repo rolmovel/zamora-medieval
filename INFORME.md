@@ -126,6 +126,18 @@ Emulación táctil Chromium/Android 390×700:
 - Botones `▲` y `▼` visibles.
 - Tap en `VUELO OFF (F)` activa vuelo correctamente.
 
+### Verificación pública en GitHub Pages
+
+URL probada: `https://rolmovel.github.io/zamora-medieval/?v=live-21213e3-built`, sobre el despliegue del commit `21213e3`:
+
+- La página pública carga los módulos versionados y las 19 texturas PBR; `errors=[]` y consola sin errores.
+- Stats en vivo: 8.001 casas renderizadas, 58.942 ventanas, 4.754 puertas, 4.614 balcones, 92.658 canecillos, 600 farolas y 849 árboles.
+- Ruta peatonal puente → casco muestreada en vivo: `success=true`, 10/10 puntos libres.
+- Vista de calle a 1280×800: GX ON 14,21 ms / 203 draw calls; GX OFF 6,37 ms / 72 draw calls.
+- Vista en vuelo a 1280×800: GX ON 13,91 ms / 245 draw calls.
+- Capturas live: `capturas/live_calle_gx1.png`, `capturas/live_calle_gx0.png` y `capturas/live_vuelo_gx1.png`.
+- Se detectó y corrigió una mezcla de caché de GitHub Pages añadiendo query de versión a `index.html` y a todos los imports locales.
+
 ### Capturas revisadas visualmente
 
 - `capturas/comparativa_troncoso_antes_despues.png`: antes una fachada cerraba el paso de Troncoso; ahora se ve el paso abierto. Esta es la comparación más clara del problema.
@@ -141,7 +153,7 @@ Emulación táctil Chromium/Android 390×700:
 
 ## NO PROBADO / límites honestos
 
-- Verificación pública en GitHub Pages: pendiente hasta el push/propagación de esta entrega; se actualizará después si difiere de la local.
+- Verificación pública hecha con el despliegue `21213e3`; cualquier cambio posterior requeriría repetirla.
 - No se ha probado en un móvil físico. Solo hay emulación táctil en Chromium.
 - No se ha probado en Firefox, Safari ni hardware de gama baja.
 - No se migró a WebGPU: se mantuvo WebGL2 por compatibilidad.
