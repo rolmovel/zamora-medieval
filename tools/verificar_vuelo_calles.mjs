@@ -14,11 +14,11 @@ const executablePath = [
 ].find((p) => fs.existsSync(p));
 if (!executablePath) throw new Error('No se encuentra Chrome ni Edge');
 const port = 8138;
+const urlArg = process.argv[2] || null;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const server = spawn('python', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+const server = urlArg ? null : spawn('python', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
 
-async function waitServer() {
-  const url = `http://127.0.0.1:${port}/index.html`;
+async function waitServer(url) {
   const deadline = Date.now() + 10000;
   while (Date.now() < deadline) {
     try { const r = await fetch(url); if (r.ok) return; } catch {}
@@ -28,14 +28,15 @@ async function waitServer() {
 }
 
 async function main() {
-  await waitServer();
+  const targetUrl = urlArg || `http://127.0.0.1:${port}/index.html`;
+  if (!urlArg) await waitServer(targetUrl);
   const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--use-angle=default', '--enable-gpu', '--window-size=960,540'] });
   const page = await browser.newPage();
   await page.setViewport({ width: 960, height: 540, deviceScaleFactor: 1 });
   const consoleMessages = [];
   page.on('console', (m) => consoleMessages.push({ type: m.type(), text: m.text() }));
   page.on('pageerror', (e) => consoleMessages.push({ type: 'pageerror', text: String(e) }));
-  await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'networkidle2', timeout: 50000 });
+  await page.goto(targetUrl, { waitUntil: 'networkidle2', timeout: 60000 });
   await page.waitForFunction(() => window.ZAMORA && window.ZAMORA.info().ready, { timeout: 25000 });
   await sleep(500);
 
@@ -71,6 +72,7 @@ async function main() {
 
   const report = {
     fecha: new Date().toISOString(),
+    url: targetUrl,
     antes,
     trasF,
     trasSubir,
@@ -99,4 +101,4 @@ async function main() {
 }
 
 try { await main(); }
-finally { server.kill(); }
+finally { if (server) server.kill(); }

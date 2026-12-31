@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-12-31T11:10:01.402Z",
-  "url": "http://127.0.0.1:8137/index.html",
+  "fecha": "2026-12-31T11:13:45.590Z",
+  "url": "https://rolmovel.github.io/zamora-medieval/?live=86c48e8",
   "viewport": {
     "width": 960,
     "height": 540,
@@ -172,12 +172,12 @@
       "maxZ": 440.36,
       "ladoM": 350
     },
-    "drawCalls": 219,
-    "triangles": 558154
+    "drawCalls": 51,
+    "triangles": 192613
   },
   "consoleMessages": [],
   "controles": {
-    "keyDisplacementMetersIn05s": 2.069,
+    "keyDisplacementMetersIn05s": 2.134,
     "beforeKey": {
       "x": -348.75,
       "y": 1.434600002169608,
@@ -188,9 +188,9 @@
       "landing": false
     },
     "afterKey": {
-      "x": -347.8686525693148,
-      "y": 1.5452614352768075,
-      "z": 249.92790168747695,
+      "x": -347.84113629433693,
+      "y": 1.5468790338263807,
+      "z": 249.86945348627947,
       "yaw": -0.44,
       "pitch": 0.02,
       "flying": false,
@@ -224,7 +224,7 @@
     {
       "site": "salida_catedral",
       "gx1": {
-        "avgMs": 5.47,
+        "avgMs": 7.29,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 213,
@@ -234,7 +234,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 1.13,
+        "avgMs": 1.26,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 52,
@@ -249,7 +249,7 @@
     {
       "site": "calle_troncoso",
       "gx1": {
-        "avgMs": 4.34,
+        "avgMs": 5.53,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 199,
@@ -259,7 +259,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 0.99,
+        "avgMs": 2.03,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 46,
@@ -274,7 +274,7 @@
     {
       "site": "vista_general",
       "gx1": {
-        "avgMs": 4.23,
+        "avgMs": 4.48,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 241,
@@ -284,7 +284,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 2.69,
+        "avgMs": 1.41,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 81,
@@ -299,7 +299,7 @@
     {
       "site": "plaza_catedral",
       "gx1": {
-        "avgMs": 6.45,
+        "avgMs": 4.62,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 273,
@@ -309,7 +309,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 1.51,
+        "avgMs": 4.08,
         "frames": 12,
         "warmup": 5,
         "drawCalls": 80,
@@ -324,7 +324,7 @@
     {
       "site": "castillo_murallas",
       "gx1": {
-        "avgMs": 4.15,
+        "avgMs": 4.04,
         "frames": 18,
         "warmup": 6,
         "drawCalls": 219,
@@ -334,7 +334,7 @@
         "gx": 1
       },
       "gx0": {
-        "avgMs": 1.54,
+        "avgMs": 1.65,
         "frames": 12,
         "warmup": 5,
         "drawCalls": 51,

@@ -87,6 +87,52 @@ Las cifras son milisegundos por frame medidos con `gl.readPixels()` en el PC ind
 | Plaza/cimborrio | 6,45 | 1,51 | 273 | 80 |
 | Castillo/murallas | 4,15 | 1,54 | 219 | 51 |
 
+
+## Verificación pública en GitHub Pages
+
+URL verificada: `https://rolmovel.github.io/zamora-medieval/?live=86c48e8`, servida desde el commit runtime `86c48e8` en `master`. La verificación se hizo después de que GitHub Pages terminara la compilación (`status=built`).
+
+### Navegación y rutas públicas
+
+Chrome real contra la URL pública, viewport 960×540:
+
+- Resultado global: `ok=true`.
+- Errores JavaScript/consola: ninguno.
+- Spawn público: `x=-348.75, z=251.8`, personaje visible y `cameraBlocked=false`.
+- Desplazamiento real al mantener `W` durante 0,5 s: **2,134 m**.
+- Calle del Troncoso, 30 puntos: **transitable**.
+- Acceso `living_street` de Plaza de la Catedral, 13 puntos: **transitable**.
+- Calle de la Puerta del Obispo, 38 puntos: **transitable**.
+
+Además se abrió la URL en el navegador de vista previa a 1280×800: la escena cargó, el personaje apareció desde el primer frame visible en la salida/plaza, el HUD español y las atribuciones estaban presentes, no hubo entradas de consola y el HUD llegó a mostrar `GX=1 · 9.69 ms · 213 llamadas` en ese viewport.
+
+### Vuelo público
+
+Chrome real contra la URL pública, teclas sintetizadas por Puppeteer:
+
+- `F` activa vuelo correctamente.
+- Ascenso con `Espacio`: **+9,58 m**.
+- Avance horizontal con `W`: **5,96 m**.
+- Descenso con `C`: **-4,97 m**.
+- Aterrizaje completo al pulsar de nuevo `F`.
+- Estado final: `flying=false`, `landing=false`.
+- `cameraBlocked=false`.
+- Errores JavaScript/consola: ninguno.
+
+### Mediciones GX públicas
+
+Medición con `gl.readPixels()` contra la URL publicada; viewport 960×540, NVIDIA GTX 1650 SUPER:
+
+| Vista | GX ON ms | GX OFF ms | Draw calls ON | Draw calls OFF |
+|---|---:|---:|---:|---:|
+| Salida catedral | 7,29 | 1,26 | 213 | 52 |
+| Calle Troncoso | 5,53 | 2,03 | 199 | 46 |
+| Vista general cuadrante | 4,48 | 1,41 | 241 | 81 |
+| Plaza/cimborrio | 4,62 | 4,08 | 273 | 80 |
+| Castillo/murallas | 4,04 | 1,65 | 219 | 51 |
+
+Las capturas citadas abajo fueron regeneradas en esta ejecución pública. Los valores concretos oscilan con carga de GPU/red/composición del navegador; por eso se conservan los JSON completos.
+
 ## Capturas producidas
 
 - `capturas/01_salida_catedral_gx1.png`: spawn de salida en tercera persona, GX ON.
@@ -115,7 +161,6 @@ Revisadas las capturas anteriores:
 
 ## NO PROBADO / límites honestos
 
-- Pendiente en este documento hasta completar el despliegue: verificación pública de la URL de GitHub Pages del commit final.
 - No se ha probado en un móvil físico; los controles táctiles están implementados pero esta iteración no se ha validado en hardware táctil real.
 - No se ha probado en Firefox, Safari ni hardware de gama baja.
 - La animación es procedural básica. Es intencionadamente estilizada, pero no comparable a un modelo riggeado con animaciones capturadas.
@@ -125,4 +170,4 @@ Revisadas las capturas anteriores:
 - El recorte por centro de huella puede cortar edificios en el borde del diorama.
 - El Duero aparece solo parcialmente; no hay Puente de Piedra en esta iteración.
 - La plaza peatonal cerrada se usa como superficie visual, pero la prueba de transitabilidad se hace en accesos/ejes y no exige que cada punto del perímetro pegado a fachada sea caminable.
-- Las mediciones dependen de este PC, viewport 960×540 y Chrome headless con GPU NVIDIA.
+- Las mediciones dependen de este PC, viewport 960×540 y Chrome headless con GPU NVIDIA. La medición de 9,69 ms en vista previa usa además viewport 1280×800 y no es comparable directamente con la tabla de 960×540.
