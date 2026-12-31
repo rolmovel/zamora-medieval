@@ -1,331 +1,69 @@
 {
-  "fecha": "2026-12-31T00:00:18.938Z",
-  "url": "http://127.0.0.1:8138/index.html",
-  "initial": {
-    "ready": true,
-    "errors": [],
-    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-    "gx": 1,
-    "player": {
-      "x": 185,
-      "y": -19.95999984741211,
-      "z": 430,
-      "yaw": 0,
-      "pitch": 0.08,
-      "flying": false,
-      "landing": false
-    },
-    "resolution": {
-      "width": 960,
-      "height": 540
-    },
-    "stats": {
-      "casasDatos": 8151,
-      "casasRenderizadas": 8001,
-      "casasExcluidasSingulares": 93,
-      "modernasDatos": 5039,
-      "modernasRebajadas": 1824,
-      "callesDatos": 1533,
-      "callesSegmentos": 10432,
-      "murallasDatos": 1568,
-      "murallasMedievales": 11,
-      "murallaSegmentos": 540,
-      "aguaDatos": 11,
-      "singularesDatos": 47,
-      "iglesiasModeladas": [
-        "Iglesia de San Isidoro",
-        "Iglesia de San Cipriano",
-        "Iglesia de San Esteban",
-        "Iglesia de Santa María de la Horta",
-        "Iglesia de Santiago el Burgo",
-        "Iglesia de San Vicente Mártir",
-        "Iglesia de Santo Tomé",
-        "Iglesia de San Pedro y San Ildefonso",
-        "Iglesia de Santa María Magdalena",
-        "Iglesia de Santa Lucía",
-        "Iglesia de San Antolín",
-        "Iglesia y Convento del Tránsito",
-        "Iglesia de San Claudio de Olivares",
-        "Iglesia de Santiago el Viejo",
-        "Iglesia de San Juan Bautista",
-        "Iglesia de San Lázaro",
-        "Iglesia del Espíritu Santo",
-        "Iglesia de Santa María la Nueva",
-        "Ermita de Nuestra Señora de los Remedios",
-        "Iglesia de San Leonardo",
-        "Iglesia de San Torcuato",
-        "Antigua Ermita de la Vega"
-      ],
-      "verticesTerreno": 90601,
-      "triTerreno": 180000,
-      "triCasas": 4101802,
-      "triCalles": 84557,
-      "triMurallas": 22428,
-      "triCatedral": 284,
-      "triCastillo": 1524,
-      "triIglesias": 1684,
-      "triPuente": 1672,
-      "ventanas": 58942,
-      "puertas": 4754,
-      "balcones": 4614,
-      "canecillos": 92658,
-      "arboles": 849,
-      "farolas": 600,
-      "triVegetacion": 77548,
-      "triFarolas": 25200,
-      "puntosAllanados": 23858,
-      "cotaCentro": 648.2364416956042,
-      "desnivelMin": -28.239999771118164,
-      "desnivelMax": 10.100000381469727,
-      "centro": [
-        41.5015,
-        -5.75
-      ],
-      "radio": 750
-    },
-    "drawCalls": 169,
-    "triangles": 12163264
+  "fecha": "2026-12-31T11:09:24.858Z",
+  "antes": {
+    "x": -348.75,
+    "y": 1.434600002169608,
+    "z": 251.8,
+    "yaw": -0.44,
+    "pitch": 0.02,
+    "flying": false,
+    "landing": false
   },
-  "rutas": [
-    {
-      "nombre": "Rúa de los Francos",
-      "tipo": "living_street",
-      "puntos": 38,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Rúa de los Francos",
-      "tipo": "pedestrian",
-      "puntos": 36,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Calle del Troncoso",
-      "tipo": "pedestrian",
-      "puntos": 8,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Calle del Troncoso",
-      "tipo": "pedestrian",
-      "puntos": 3,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Calle del Troncoso",
-      "tipo": "pedestrian",
-      "puntos": 4,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Calle del Troncoso",
-      "tipo": "pedestrian",
-      "puntos": 30,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Calle del Troncoso",
-      "tipo": "pedestrian",
-      "puntos": 4,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Plaza de la Catedral",
-      "tipo": "living_street",
-      "puntos": 13,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Calle del Troncoso",
-      "tipo": "living_street",
-      "puntos": 26,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Rúa de los Francos",
-      "tipo": "pedestrian",
-      "puntos": 52,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Plaza de la Catedral",
-      "tipo": "living_street",
-      "puntos": 10,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Plaza de la Catedral",
-      "tipo": "living_street",
-      "puntos": 10,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Plaza de la Catedral",
-      "tipo": "living_street",
-      "puntos": 3,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Plaza de la Catedral",
-      "tipo": "living_street",
-      "puntos": 4,
-      "success": true,
-      "bloqueados": []
-    },
-    {
-      "nombre": "Plaza de la Catedral",
-      "tipo": "living_street",
-      "puntos": 7,
-      "success": true,
-      "bloqueados": []
-    }
-  ],
-  "vuelo": {
-    "antesVuelo": {
-      "x": -480,
-      "y": 1.0199999928474426,
-      "z": 290,
-      "yaw": -1.35,
-      "pitch": -0.18,
-      "flying": true,
-      "landing": false
-    },
-    "duranteVuelo": {
-      "x": -480,
-      "y": 51.44472299284942,
-      "z": 290,
-      "yaw": -1.35,
-      "pitch": -0.18,
-      "flying": true,
-      "landing": false
-    },
-    "ascensoM": 50.42,
-    "horizontalM": 9.7,
-    "descensoConCM": 9.77,
-    "despuesAterrizaje": {
-      "x": -469.73891081453274,
-      "y": 2.1227934354399696,
-      "z": 287.69683985686186,
-      "yaw": -1.35,
-      "pitch": 0,
-      "flying": false,
-      "landing": false,
-      "blocked": false
-    },
-    "aterrizajeLibre": true
+  "trasF": {
+    "x": -348.75,
+    "y": 1.434600002169608,
+    "z": 251.8,
+    "yaw": -0.44,
+    "pitch": 0.02,
+    "flying": true,
+    "landing": false
   },
-  "medida": {
-    "avgMs": 11.17,
-    "frames": 18,
-    "warmup": 6,
-    "drawCalls": 247,
-    "triangles": 12177376,
-    "width": 960,
-    "height": 540,
-    "gx": 1
+  "trasSubir": {
+    "x": -348.75,
+    "y": 11.176557848412623,
+    "z": 251.8,
+    "yaw": -0.44,
+    "pitch": 0.02,
+    "flying": true,
+    "landing": false
   },
-  "capturas": {
-    "calle": "capturas/06_calle_libre_gx1.png",
-    "vuelo": "capturas/07_vuelo_catedral_puente.png",
-    "aterrizaje": "capturas/08_tras_aterrizaje.png"
+  "trasAvanzar": {
+    "x": -346.2747739241968,
+    "y": 13.0763578975089,
+    "z": 246.54229299559876,
+    "yaw": -0.44,
+    "pitch": 0.02,
+    "flying": true,
+    "landing": false
   },
-  "consoleMessages": [],
-  "finalInfo": {
-    "ready": true,
-    "errors": [],
-    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-    "gx": 1,
-    "player": {
-      "x": -469.73891081453274,
-      "y": 2.1227934354399696,
-      "z": 287.69683985686186,
-      "yaw": -1.35,
-      "pitch": 0,
-      "flying": false,
-      "landing": false
-    },
-    "resolution": {
-      "width": 960,
-      "height": 540
-    },
-    "stats": {
-      "casasDatos": 8151,
-      "casasRenderizadas": 8001,
-      "casasExcluidasSingulares": 93,
-      "modernasDatos": 5039,
-      "modernasRebajadas": 1824,
-      "callesDatos": 1533,
-      "callesSegmentos": 10432,
-      "murallasDatos": 1568,
-      "murallasMedievales": 11,
-      "murallaSegmentos": 540,
-      "aguaDatos": 11,
-      "singularesDatos": 47,
-      "iglesiasModeladas": [
-        "Iglesia de San Isidoro",
-        "Iglesia de San Cipriano",
-        "Iglesia de San Esteban",
-        "Iglesia de Santa María de la Horta",
-        "Iglesia de Santiago el Burgo",
-        "Iglesia de San Vicente Mártir",
-        "Iglesia de Santo Tomé",
-        "Iglesia de San Pedro y San Ildefonso",
-        "Iglesia de Santa María Magdalena",
-        "Iglesia de Santa Lucía",
-        "Iglesia de San Antolín",
-        "Iglesia y Convento del Tránsito",
-        "Iglesia de San Claudio de Olivares",
-        "Iglesia de Santiago el Viejo",
-        "Iglesia de San Juan Bautista",
-        "Iglesia de San Lázaro",
-        "Iglesia del Espíritu Santo",
-        "Iglesia de Santa María la Nueva",
-        "Ermita de Nuestra Señora de los Remedios",
-        "Iglesia de San Leonardo",
-        "Iglesia de San Torcuato",
-        "Antigua Ermita de la Vega"
-      ],
-      "verticesTerreno": 90601,
-      "triTerreno": 180000,
-      "triCasas": 4101802,
-      "triCalles": 84557,
-      "triMurallas": 22428,
-      "triCatedral": 284,
-      "triCastillo": 1524,
-      "triIglesias": 1684,
-      "triPuente": 1672,
-      "ventanas": 58942,
-      "puertas": 4754,
-      "balcones": 4614,
-      "canecillos": 92658,
-      "arboles": 849,
-      "farolas": 600,
-      "triVegetacion": 77548,
-      "triFarolas": 25200,
-      "puntosAllanados": 23858,
-      "cotaCentro": 648.2364416956042,
-      "desnivelMin": -28.239999771118164,
-      "desnivelMax": 10.100000381469727,
-      "centro": [
-        41.5015,
-        -5.75
-      ],
-      "radio": 750
-    },
-    "drawCalls": 247,
-    "triangles": 12177376
-  }
+  "trasBajar": {
+    "x": -345.5346367538263,
+    "y": 8.103197995964273,
+    "z": 244.9701439208475,
+    "yaw": -0.44,
+    "pitch": 0.02,
+    "flying": true,
+    "landing": false
+  },
+  "final": {
+    "x": -345.51555117152964,
+    "y": 1.64562024830743,
+    "z": 244.92960362406203,
+    "yaw": -0.44,
+    "pitch": 0.02,
+    "flying": false,
+    "landing": false
+  },
+  "camera": {
+    "x": -347.9610006134247,
+    "y": 2.7888598898593973,
+    "z": 250.12406112644928,
+    "blocked": false
+  },
+  "ascensoM": 9.74,
+  "avanceHorizontalM": 5.81,
+  "descensoM": -4.97,
+  "aterrizajeCompleto": true,
+  "capture": "capturas/06_vuelo_tercera_persona.png",
+  "consoleMessages": []
 }

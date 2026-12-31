@@ -1,20 +1,24 @@
 import * as THREE from 'three';
-import { clamp } from './util.js?v=62680b4';
-import { AGUA_Y } from './mundo.js?v=62680b4';
+import { clamp, lerp } from './util.js?v=acuarela5';
+import { AGUA_Y } from './mundo.js?v=acuarela5';
+import { ZONA_CATEDRAL } from './terreno.js?v=acuarela5';
+
+const SPAWN = { x: -348.75, z: 251.8, yaw: -0.44, pitch: 0.02 };
 
 export class Jugador {
-  constructor(camera, dom, collision, terreno, bridge) {
+  constructor(camera, dom, collision, terreno, bridge, personaje) {
     this.camera = camera;
     this.dom = dom;
     this.collision = collision;
     this.terreno = terreno;
     this.bridge = bridge;
+    this.personaje = personaje;
     this.radio = 0.38;
     this.eye = 1.7;
-    this.pos = new THREE.Vector3(153, this.groundHeightAt(153, 430) + this.eye, 430);
+    this.pos = new THREE.Vector3(SPAWN.x, this.groundHeightAt(SPAWN.x, SPAWN.z) + this.eye, SPAWN.z);
     this.vel = new THREE.Vector3();
-    this.yaw = Math.PI;
-    this.pitch = 0.06;
+    this.yaw = SPAWN.yaw;
+    this.pitch = SPAWN.pitch;
     this.keys = new Set();
     this.touchMove = new THREE.Vector2();
     this.touchUp = false;
@@ -23,6 +27,10 @@ export class Jugador {
     this.landing = null;
     this.onFlightChange = null;
     this.enabled = true;
+    this.cameraDistance = 4.7;
+    this.cameraPosition = new THREE.Vector3();
+    this.cameraTarget = new THREE.Vector3();
+    this.cameraInicializada = false;
 
     window.addEventListener('keydown', (e) => {
       if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyC', 'ControlLeft', 'ControlRight'].includes(e.code)) e.preventDefault();
@@ -46,7 +54,7 @@ export class Jugador {
     window.addEventListener('mousemove', (e) => {
       if (document.pointerLockElement === dom) {
         this.yaw -= e.movementX * 0.0022;
-        this.pitch = clamp(this.pitch - e.movementY * 0.0022, -1.35, 1.35);
+        this.pitch = clamp(this.pitch - e.movementY * 0.0022, -1.12, 1.2);
       }
     });
     this.configurarTactil();
@@ -83,7 +91,7 @@ export class Jugador {
           usado = true;
         } else if (t.identifier === lookId) {
           this.yaw -= (t.clientX - lookLast[0]) * 0.006;
-          this.pitch = clamp(this.pitch - (t.clientY - lookLast[1]) * 0.006, -1.35, 1.35);
+          this.pitch = clamp(this.pitch - (t.clientY - lookLast[1]) * 0.006, -1.12, 1.2);
           lookLast = [t.clientX, t.clientY];
           usado = true;
         }
@@ -114,6 +122,7 @@ export class Jugador {
     this.yaw = yaw;
     this.pitch = pitch;
     this.vel.set(0, 0, 0);
+    this.cameraInicializada = false;
     this.actualizarCamara(0);
     this.emitirVuelo();
   }
@@ -139,6 +148,15 @@ export class Jugador {
     this.emitirVuelo();
   }
 
+  limites() {
+    return {
+      minX: ZONA_CATEDRAL.minX + 2,
+      maxX: ZONA_CATEDRAL.maxX - 2,
+      minZ: ZONA_CATEDRAL.minZ + 2,
+      maxZ: ZONA_CATEDRAL.maxZ - 2
+    };
+  }
+
   findSafeLanding(x, z) {
     if (!this.bloqueado(x, z)) return [x, z];
     for (let r = 2; r <= 48; r += 2) {
@@ -150,11 +168,12 @@ export class Jugador {
         if (!this.bloqueado(px, pz)) return [px, pz];
       }
     }
-    return [153, 430];
+    return [SPAWN.x, SPAWN.z];
   }
 
   bloqueado(x, z) {
-    if (x < -742 || x > 742 || z < -742 || z > 742) return true;
+    const l = this.limites();
+    if (x < l.minX || x > l.maxX || z < l.minZ || z > l.maxZ) return true;
     if (!(this.bridge && this.bridge.isOn(x, z, 0.02)) && this.terreno.height(x, z) < AGUA_Y + 0.35) return true;
     return this.collision.blocked(x, z, this.radio);
   }
@@ -172,11 +191,12 @@ export class Jugador {
     else if (this.flying) this.updateFlight(dt);
     else this.updateWalking(dt);
     this.actualizarCamara(dt);
+    if (this.personaje) this.personaje.update(dt, this.pos, this.yaw, this.vel, this.flying, !!this.landing);
   }
 
   updateWalking(dt) {
     const { forward, side, run } = this.inputWalking();
-    const speed = run ? 7.2 : 4.2;
+    const speed = run ? 6.5 : 3.85;
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
     const fx = -sy, fz = -cy;
     const rx = cy, rz = -sy;
@@ -189,6 +209,7 @@ export class Jugador {
     const accel = len > 0.02 ? 12 : 9;
     this.vel.x += (targetX - this.vel.x) * Math.min(1, accel * dt);
     this.vel.z += (targetZ - this.vel.z) * Math.min(1, accel * dt);
+    this.vel.y = 0;
     const stepX = this.vel.x * dt;
     const stepZ = this.vel.z * dt;
     if (!this.bloqueado(this.pos.x + stepX, this.pos.z)) this.pos.x += stepX;
@@ -200,7 +221,7 @@ export class Jugador {
   updateFlight(dt) {
     const { forward, side, run } = this.inputWalking();
     const lift = (this.keys.has('Space') || this.touchUp ? 1 : 0) - (this.keys.has('KeyC') || this.keys.has('ControlLeft') || this.keys.has('ControlRight') || this.touchDown ? 1 : 0);
-    const speed = run ? 18 : 10;
+    const speed = run ? 17 : 9.5;
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
     const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
     const fx = -sy * cp, fy = sp, fz = -cy * cp;
@@ -218,13 +239,14 @@ export class Jugador {
     this.pos.addScaledVector(this.vel, dt);
 
     const antesX = this.pos.x, antesZ = this.pos.z;
-    this.pos.x = clamp(this.pos.x, -735, 735);
-    this.pos.z = clamp(this.pos.z, -735, 735);
+    const l = this.limites();
+    this.pos.x = clamp(this.pos.x, l.minX, l.maxX);
+    this.pos.z = clamp(this.pos.z, l.minZ, l.maxZ);
     if (this.pos.x !== antesX) this.vel.x = 0;
     if (this.pos.z !== antesZ) this.vel.z = 0;
     const ground = this.groundHeightAt(this.pos.x, this.pos.z);
     const minY = ground + 0.45;
-    const maxY = ground + 135;
+    const maxY = ground + 105;
     if (this.pos.y < minY) {
       this.pos.y = minY;
       if (this.vel.y < 0) this.vel.y = 0;
@@ -257,16 +279,59 @@ export class Jugador {
     }
   }
 
+  direccionVista() {
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    return new THREE.Vector3(-Math.sin(this.yaw) * cp, sp, -Math.cos(this.yaw) * cp).normalize();
+  }
+
+  puntoCamaraLibre(target, deseado) {
+    const pasos = 16;
+    let mejorT = 0.22;
+    for (let i = pasos; i >= 3; i--) {
+      const t = i / pasos;
+      const x = lerp(target.x, deseado.x, t);
+      const y = lerp(target.y, deseado.y, t);
+      const z = lerp(target.z, deseado.z, t);
+      const suelo = this.terreno.height(x, z) + 0.28;
+      if (y < suelo) continue;
+      if (!this.collision.blocked(x, z, 0.24)) {
+        mejorT = t;
+        break;
+      }
+    }
+    const x = lerp(target.x, deseado.x, mejorT);
+    const z = lerp(target.z, deseado.z, mejorT);
+    return new THREE.Vector3(
+      x,
+      Math.max(lerp(target.y, deseado.y, mejorT), this.terreno.height(x, z) + 0.28),
+      z
+    );
+  }
+
   actualizarCamara(dt) {
     if (!this.flying && !this.landing) {
       const ground = this.groundHeightAt(this.pos.x, this.pos.z) + this.eye;
       const k = dt > 0 ? Math.min(1, dt * 14) : 1;
       this.pos.y += (ground - this.pos.y) * k;
     }
-    this.camera.position.copy(this.pos);
-    this.camera.rotation.order = 'YXZ';
-    this.camera.rotation.y = this.yaw;
-    this.camera.rotation.x = this.pitch;
-    this.camera.rotation.z = 0;
+
+    const target = new THREE.Vector3(this.pos.x, this.pos.y - 0.12, this.pos.z);
+    const forward = this.direccionVista();
+    const distancia = this.flying || this.landing ? 6.2 : this.cameraDistance;
+    const deseado = target.clone().addScaledVector(forward, -distancia);
+    deseado.y += 0.42;
+    const libre = this.puntoCamaraLibre(target, deseado);
+
+    if (!this.cameraInicializada || dt === 0) {
+      this.cameraPosition.copy(libre);
+      this.cameraTarget.copy(target);
+      this.cameraInicializada = true;
+    } else {
+      const k = Math.min(1, dt * (this.flying ? 7 : 10));
+      this.cameraPosition.lerp(libre, k);
+      this.cameraTarget.lerp(target, Math.min(1, dt * 14));
+    }
+    this.camera.position.copy(this.cameraPosition);
+    this.camera.lookAt(this.cameraTarget);
   }
 }

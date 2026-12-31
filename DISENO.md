@@ -1,139 +1,151 @@
-# Zamora medieval con datos reales
+# Zamora medieval — catedral en acuarela
 
-## Concepto
+## Concepto de esta iteración
 
-Reconstrucción navegable en primera persona del casco de Zamora a partir de la planta real actual, reinterpretada visualmente como una ciudad medieval. El objetivo no es una maqueta histórica exacta año por año, sino que el jugador reconozca Zamora por su territorio y sus hitos: el Duero, el Puente de Piedra, la catedral con su cimborrio gallonado, el castillo, las murallas y el tejido estrecho del casco.
+Reconstrucción navegable del entorno monumental de la catedral de Zamora usando la planta territorial real actual, reinterpretada como una **ilustración de acuarela jugable**. No pretende ser una maqueta histórica exacta de una fecha concreta ni una reproducción arquitectónica casa por casa. Pretende que el jugador reconozca el lugar por la catedral y su cimborrio, la plaza, Troncoso, la muralla, el castillo, la ruptura del terreno hacia el Duero y el tejido estrecho del casco.
 
-La versión anterior procedural queda sustituida en la misma URL pública.
+La iteración anterior cubría toda la ciudad con acabado PBR. Esta versión reduce deliberadamente el área y cambia la dirección artística: menos extensión, más concentración visual y una lectura de papel, pigmento y tinta.
 
-## Datos y área
+## Recorte geográfico
 
-Comando usado para regenerar los datos base:
+Cuadrante elegido: **350 × 350 m**, centrado en la catedral (`-392.82, 265.36` en las coordenadas locales derivadas de la proyección del mapa):
 
-```bash
-python -X utf8 mapa_real.py 41.5015 -5.7500 750 datos_zamora 1950
-```
+- X: `-567.82` a `-217.82`.
+- Z: `90.36` a `440.36`.
+- Lado exacto: 350 m.
 
-Centro: `41.5015, -5.7500`. Radio: `750 m`. Este área cubre catedral, castillo, Puente de Piedra, el cauce del Duero, el casco histórico y Plaza Mayor, además de parte del ensanche. Se eligió ese centro y radio para no cortar el puente ni dejar fuera el frente monumental occidental.
+Entra:
 
-Tras copiar los datos ligeros a `webdatos`, la limpieza viaria se reproduce con:
+- Catedral y Plaza de la Catedral.
+- Puerta del Obispo y Calle del Corral de Campanas.
+- Calle del Troncoso hasta el borde este del cuadrante.
+- Castillo, aunque muy pegado al borde oeste.
+- Murallas próximas, San Isidoro, San Claudio de Olivares y tejido del casco alrededor.
+- El extremo del valle/cauce del Duero en la esquina sur-sureste; el río solo entra parcialmente en el recorte.
 
-```bash
-python -X utf8 limpiar_calles.py webdatos/mapa.json webdatos/mapa.json webdatos/limpieza_calles.json
-```
+No entra:
 
-`limpiar_calles.py` necesita Shapely en el entorno Python de construcción; no es una dependencia del navegador.
+- Rúa de los Francos completa: su trazado principal queda fuera al este. Por eso no se mantiene como objetivo de esta iteración.
+- Puente de Piedra ni casco completo. El puente queda fuera del recorte y ya no se modela.
+- El resto de la ciudad. El terreno termina en un borde vertical tipo diorama para hacer explícito el recorte en vez de simular una ciudad infinita.
 
-La ejecución con año de corte `1950` descarga también los años de construcción del Catastro. Las huellas marcadas como posteriores a 1950 se limitan a 3 plantas; las no modernas se limitan a 4. El vestido de época se aplica a todas por igual.
+Los datos base no se regeneran en el navegador: `js/terreno.js` recorta la rejilla MDT ya descargada y filtra/recorta las capas de `webdatos/mapa.json`. Las vías abiertas se recortan contra el rectángulo; las plazas peatonales cerradas que intersectan se conservan como superficie. Las huellas catastrales entran si su centro cae dentro del cuadrante, por lo que el borde es una decisión editorial de diorama, no una parcelación exacta.
 
-Datos publicados en la web:
+Cifras actuales dentro del cuadrante:
 
-- `webdatos/mapa.json`: casas ya despejadas contra la red viaria, calles, agua, murallas, zonas verdes, singulares y lugares OSM.
-- `webdatos/relieve.json`: rejilla MDT05 comprimida.
-- `webdatos/limpieza_calles.json`: auditoría por cuadrantes del recorte viario.
-- `webdatos/citas.txt`: atribuciones.
+- 301 huellas Catastro de entrada; 296 casas genéricas renderizadas tras separar monumentos/singulares.
+- 149 vías recortadas, convertidas en 765 segmentos o superficies de calle.
+- 2 trazados OSM identificados como muralla, convertidos en 170 tramos.
+- 11 elementos singulares dentro del filtro; se modelan San Isidoro y San Claudio además de catedral y castillo.
+- 173 árboles y 87 farolas instanciados.
+- Relieve recortado: 70 × 70 celdas, 4.900 vértices, paso 5 m.
 
-Los datos pesados de trabajo (`datos_zamora/mdt.tif`, GML del Catastro, OSM crudo y ortofoto PNOA) quedan fuera de Git y del despliegue mediante `.gitignore`.
+## Dirección artística: acuarela
 
-Cifras de la versión actual:
+El objetivo visual no es fotorealismo. La escena usa un mismo lenguaje en terreno, fachadas, cubiertas, vegetación, agua, cielo y personaje:
 
-- 9.696 huellas Catastro descargadas antes de validar geometría; 8.178 huellas válidas entran en la limpieza.
-- 8.151 piezas publicadas tras el despeje viario; 8.001 se renderizan tras excluir 93 singulares/solapes monumentales.
-- 1.701 huellas recortadas contra vías, 23 divididas en piezas y 35 descartadas por quedar sin geometría útil.
-- 1.533 vías OSM, convertidas en 10.432 segmentos de calle.
-- 1.568 trazados OSM etiquetados como muro; 11 corresponden a murallas identificadas por nombre y producen 540 tramos.
-- 11 elementos de agua, 47 singulares y 199 zonas verdes.
-- Relieve: cota de referencia 648,24 m; rango relativo de -28,24 a +10,10 m sobre una rejilla de 301×301 vértices (paso 5 m).
+1. **Papel:** las texturas procedurales parten de una base cálida de papel con fibra y grano fino.
+2. **Pigmento:** cada material aplica lavados translúcidos con manchas orgánicas, acumulación irregular y paleta cálida desaturada: arenisca, yeso, teja apagada, madera parda, verde oliva y azul-verde grisáceo para agua/cielo.
+3. **Bordes irregulares:** piedra, empedrado, teja, escamas, madera y vegetación llevan juntas o trazos temblorosos dibujados en canvas, no mapas normales ni rugosidad PBR.
+4. **Tinta suave:** el postproceso GX calcula un contorno luminoso moderado y lo mezcla con tinta sepia. Se evita el contorno negro de cómic para que siga pareciendo una ilustración.
+5. **Postproceso papel:** grano, florituras, viñeta irregular y ligera desaturación cálida. GX OFF muestra el render base, que conserva las texturas acuarela pero no ese tratamiento final.
+6. **Cielo:** gradiente pastel azul-grisáceo y horizonte cálido con lavado/noise procedural, sin fotografía ni HDRI.
+7. **Agua:** lámina de color con pinceladas/ondas suaves. Se eliminó el `Reflector` fotorrealista de la iteración anterior.
 
-## Problema de red viaria y solución
+Las texturas se generan en canvas en `js/materiales.js` durante la carga. Los archivos PBR antiguos de `texturas/` permanecen en el repositorio por trazabilidad de versiones previas, pero **no se usan en esta iteración**.
 
-La revisión de Rodrigo («parece un auténtico laberinto») tenía causa geométrica, no un error global de proyección. Las huellas Catastro están bien registradas sobre PNOA en conjunto, pero los ejes OSM oscilan localmente respecto a fachadas en calles estrechas. Antes las calles se pintaban sin recortar edificios y la colisión copiaba la huella completa; bastaban unos decímetros de solape para cerrar el paso útil.
+## Construcción del mundo
 
-Diseño actual:
+- **Terreno:** MDT05 recortado. Bajo los edificios se allana la huella para evitar intersecciones. El borde del recorte termina en una lámina vertical cálida, como una maqueta de papel.
+- **Calles:** tres capas —base/acera, calzada de empedrado y cantos— siguiendo los ejes OSM recortados. Las plazas cerradas se triangulan como superficie.
+- **Casas:** huellas catastrales ya despejadas contra calles en la fase de datos; extrusión por plantas, zócalo, imposta, aleros, tejados, ventanas/puertas/balcones instanciados y variación determinista de pigmento.
+- **Catedral:** huella catastral extruida, torre, tambor con ventanales, cimborrio gallonado con escamas, linterna, pináculos, contrafuertes automáticos, ventanales románicos instanciados y puerta este orientada a la plaza.
+- **Castillo:** recinto sobre su huella, muros almenados, torreones y torre principal.
+- **Murallas:** solo trazados OSM cuyo nombre contiene “muralla”, con almenas y colisión.
+- **Iglesias:** naves, cubierta, torre y ábside sencillos sobre las huellas singulares que entran.
+- **Vegetación y farolas:** instanciadas en zonas verdes/calles dentro del cuadrante, con la misma paleta desaturada.
 
-1. Se procesa la ciudad por cuadrantes de 175 m.
-2. En cada cuadrante se unen los corredores OSM cercanos con el ancho de juego y margen de seguridad.
-3. Las plazas peatonales cerradas se consideran superficie completa.
-4. Ese espacio público se sustrae de las huellas Catastro. Las piezas residuales minúsculas se eliminan.
-5. Catedral y castillo quedan protegidos para no abrir calles artificiales dentro de los monumentos.
-6. El resultado se audita en `webdatos/limpieza_calles.json` y visualmente sobre PNOA en `capturas/diagnostico_cuadrante_despeje_pnoa.png`.
+## Spawn, personaje y cámara
 
-Esta solución prioriza jugabilidad y reconocimiento urbano. No afirma la anchura legal real de una calle ni la propiedad exacta de cada fachada: cuando OSM y Catastro discrepan, el corredor OSM manda para que la red sea paseable.
+Punto de aparición: `x=-348.75, z=251.8`, frente a la salida este de la catedral y mirando hacia la plaza. Es una posición de juego ligeramente separada del muro para que la cámara trasera no arranque pegada a la fachada; sigue estando en el área inmediata de la puerta.
 
-No se aplicó LOD/anillos ni se redujo el radio porque el presupuesto de ms sigue muy por debajo de 33 ms en el PC de medición.
+Personaje:
 
-## Construcción
+- Siempre visible a pie y en vuelo.
+- Figura medieval estilizada, deliberadamente no realista: túnica, capa con caída, capucha, botas, brazos, piernas y bastón.
+- Animación procedural básica: balanceo de piernas y brazos al caminar, rebote vertical, oscilación de capa, orientación suave hacia la dirección real de movimiento y postura recogida en vuelo/aterrizaje.
+- No usa huesos ni modelo externo; es coherente con la acuarela y evita el “muñeco rígido” fotorrealista.
 
-- **Relieve:** `relieve.json` se decodifica en `js/terreno.js`; la malla sigue el MDT05 suavizado por la herramienta. Bajo cada edificio se allana el terreno dentro de su huella para evitar que asome por el suelo.
-- **Casas:** cada huella limpia se extruye y coloca sobre el punto más bajo de su perímetro. Altura: plantas × 2,8 m + 0,6 m. La geometría se fusiona por material; no hay una malla por casa. Las fachadas usan piedra o encalado PBR con variación determinista por huella, tejados de teja, zócalo de sillería, aleros con canecillos, ventanas y puertas instanciadas con marco/vidrio/carpintería, y balcones de madera con barandilla en una parte de las plantas altas. Las cubiertas se limitan explícitamente según planta, área y longitud de huella.
-- **Calles:** las vías OSM se convierten en tres capas horizontales: base/acera clara, calzada oscura de empedrado y cantos de piedra. Las plazas cerradas se triangulan como superficie y reciben borde. Esta separación visual es deliberada para que la red se lea a pie aunque el terreno urbano tenga un color parecido.
-- **Agua:** el Duero se deriva del trazado OSM de agua como una cinta ancha animada. En GX usa `Reflector`; sin GX usa una superficie translúcida.
-- **Murallas:** solo se levantan los trazados OSM cuyo nombre contiene “muralla”, con almenas, puertas en pasos principales y colisión.
-- **Singulares:** las huellas correspondientes se sacan del conjunto genérico para no duplicarlas.
-  - Catedral: nave extruida sobre su huella, torre, tambor con ventanales, cúpula gallonada con escamas, linterna y torrecillas.
-  - Castillo: recinto sobre su huella, muros almenados, torreones y torre principal sobre el espolón.
-  - Puente de Piedra: polígono real OSM, tablero transitable, pretiles con colisión, 16 arcos, pilas y estribos macizos.
-  - Iglesias románicas del radio: nave, cubierta, torre y ábside sencillo.
+Cámara:
 
-## Jugador y vuelo
+- Tercera persona detrás del personaje.
+- El ratón con pointer lock orbita en yaw/pitch; en táctil la mitad derecha orbita.
+- Distancia normal 4,7 m; 6,2 m en vuelo.
+- Suavizado temporal de posición y objetivo.
+- Colisión básica: muestrea el boom en XZ contra huellas/murallas y terreno, acortando la distancia para no meterse dentro de muros. No es un raycast vertical completo contra tejados/arcos.
 
-Modo a pie:
+## Controles exactos
 
-- `WASD`/flechas + ratón con pointer lock.
-- `Shift` corre.
-- Ojos a 1,7 m, radio de colisión 0,38 m.
-- Suelo sobre terreno o tablero del puente.
-- Colisiones 2D contra huellas ya despejadas, murallas y pretiles.
+A pie:
 
-Modo vuelo:
+- `WASD` o flechas: andar.
+- `Shift`: correr.
+- Clic en el canvas: capturar ratón.
+- Ratón: orbitar alrededor del personaje.
+- Táctil: mitad izquierda para andar, mitad derecha para orbitar.
 
-- `F` activa/desactiva.
-- `WASD`/flechas siguen la mirada, incluida la vertical.
-- `Espacio` sube.
-- `C` baja; `Ctrl` también baja como alternativa, pero no es la tecla principal.
-- `Shift` boost.
-- Velocidad normal aproximada 10 m/s y boost 18 m/s, con aceleración/frenado suaves.
-- Sin colisiones de edificios en vuelo; sí hay suelo mínimo y techo relativo.
-- Al desactivar se busca suelo libre en anillos de hasta 48 m y se desciende de forma controlada antes de restaurar el modo a pie.
-- En pantallas táctiles hay botón de vuelo y botones `▲`/`▼`; la mitad izquierda sigue siendo movimiento y la derecha mirada.
+Vuelo:
+
+- `F`: activar vuelo; otra vez para iniciar aterrizaje.
+- En vuelo, `WASD`/flechas siguen la mirada, incluida la vertical.
+- `Espacio`: subir.
+- `C`: bajar; `Ctrl` también baja como alternativa.
+- `Shift`: boost.
+- En vuelo la cámara también queda detrás del personaje.
+- El vuelo no colisiona con edificios; el aterrizaje busca suelo libre y devuelve el modo a pie.
+- En táctil aparecen botones `▲`/`▼`.
+
+GX:
+
+- `G` o botón: GX ON/OFF.
+- El HUD muestra el estado y una medición en milisegundos.
 
 ## GX
 
-El interruptor `G` y el botón visible alternan:
-
-- **GX ON:** sol bajo cálido con PCF suave, luz hemisférica fría, SSAO, MSAA ×4, bloom contenido, gradación cálida con viñeta, niebla ligera y agua reflectante con rizado.
-- **GX OFF:** render base sin postproceso, sombras ni reflejo de agua para comparar plano vs GX.
-
-El presupuesto era orientativo de 33 ms por fotograma. Las mediciones locales quedan muy por debajo; ver `INFORME.md`.
+- **GX ON:** sombras PCF, niebla cálida, SSAO, MSAA en composer, bloom suave, granulado/papel/contorno de tinta/viñeta y mayor rizado visible del agua.
+- **GX OFF:** render directo sin composer, sombras ni tratamiento de papel final. Las texturas procedurales de acuarela siguen presentes, así que la comparación es de iluminación/postproceso y no de otro estilo artístico distinto.
 
 ## Técnica y rendimiento
 
 - Three.js `0.170.0` fijado por importmap desde jsDelivr.
-- Sin bundler: módulos ES servidos directamente por GitHub Pages, con query de versión en los imports locales para evitar mezclas de caché tras publicar.
-- Texturas PBR CC0 de Poly Haven en `texturas/`, optimizadas a 512 px por `tools/descargar_texturas.py`; ventanas y puertas usan texturas canvas específicas encima de esa base.
-- Geometría fusionada con atributos de color y UV; ventanas, puertas, marcos, canecillos, balcones, farolas y árboles mediante instancing.
-- Mundo de colisiones con hash espacial de 10 m.
-- Medición por `window.ZAMORA.measureFrames()` con `gl.readPixels()` para esperar a la GPU.
-- Verificación automatizada con `tools/medir.mjs` y `tools/verificar_vuelo_calles.mjs` usando Chrome real y Puppeteer.
+- Sin bundler: módulos ES servidos directamente por GitHub Pages.
+- Imports locales con query de versión para reducir mezclas de caché.
+- Geometría fusionada por material y uso intensivo de instancing.
+- Colisiones peatonales 2D en hash espacial de 10 m.
+- Medición con `gl.readPixels()` para espe
+- Medición con `gl.readPixels()` para esperar GPU en `window.ZAMORA.measureFrames()`.
+- Verificación automática en Chrome real con `tools/medir.mjs` y `tools/verificar_vuelo_calles.mjs`.
 
 ## Riesgos y límites de diseño
 
-- La planta y el trazado son reales y actuales; la apariencia medieval de fachadas, cubiertas, ventanas y mobiliario es procedural e inventada.
-- Las fachadas no reproducen la arquitectura real edificio a edificio.
+- La planta y la red son reales y actuales; el vestido medieval y la arquitectura de cada casa son interpretación procedural.
+- La catedral es reconocible por masa, puerta, torre y cimborrio, pero no reproduce toda su arqueología ni ornamentación real.
+- El castillo queda dentro, pero cerca del borde oeste; parte del contexto exterior queda deliberadamente cortado.
 - No hay interiores.
-- El despeje viario recorta datos catastrales para jugabilidad; no es un producto cartográfico/legal.
-- `path`, `track` y `cycleway` no se despejan para evitar abrir corredores artificiales por ribera y huertas.
-- La vegetación y el mobiliario urbano son esquemáticos e instanciados, no reproducciones individuales.
-- El cauce MDT05/OSM es simplificado; la lámina de agua y los arcos aproximan la relación puente-río.
-- La selección de murallas depende de los nombres OSM; otros `barrier=wall` modernos se descartan deliberadamente.
+- El vuelo atraviesa edificios intencionadamente.
+- La colisión de cámara es básica y 2D; puede acortar demasiado en calles estrechas o no resolver voladizos/tejados.
+- La animación es procedural simple, no una animación esquelética capturada.
+- El cuadrante usa datos reales, pero el recorte de huellas por centro puede cortar edificios limítrofos de forma editorial.
+- El Duero solo entra parcialmente en el extremo sur-sureste; no se intenta meter el puente porque rompería el límite de 350 m.
 
 ## Licencias y atribución
 
-La atribución aparece visible en el HUD y está completa en `licencias.txt` y `webdatos/citas.txt`:
+La atribución visible aparece en el HUD y está completa en `licencias.txt` y `webdatos/citas.txt`:
 
 - Huellas y plantas: Dirección General del Catastro, transformadas.
-- Calles, agua, murallas y lugares: © colaboradores de OpenStreetMap, ODbL 1.0, modificado; `mapa.json` derivado se ofrece con ODbL 1.0.
+- Calles, agua, murallas y lugares: © colaboradores de OpenStreetMap, ODbL 1.0, modificado.
 - Relieve: MDT05 IGN, CC BY 4.0 scne.es, transformado.
-- PNOA: usada solo para comprobación, CC BY 4.0 scne.es; no se publica como textura.
-- Texturas PBR: Poly Haven, CC0 1.0 Universal; detalle en `texturas/texturas.json`.
+- PNOA: solo comprobación territorial, CC BY 4.0 scne.es; no se publica como textura.
+- Texturas de esta iteración: procedurales en canvas, generadas para esta obra.
+- Texturas PBR antiguas de Poly Haven: permanecen archivadas en `texturas/` pero no se usan; ver `texturas/texturas.json`.
 - Three.js 0.170.0: MIT.

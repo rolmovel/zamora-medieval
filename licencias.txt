@@ -22,12 +22,19 @@ Herramienta de desarrollo/verificación, no necesaria para jugar:
 
 - puppeteer-core 26.3.0, licencia Apache-2.0.
 
-Texturas PBR redistribuidas en texturas/ (optimizadas a 512 px desde originales 1k JPG):
+Texturas de la iteración actual:
+
+- Acuarela procedural generada en canvas por js/materiales.js: papel, pigmento, tinta, piedra,
+  empedrado, teja, madera, vegetación, agua, ventanas, puertas y personaje. Se publica como parte
+  del código/proyecto bajo CC0 1.0 Universal.
+
+Texturas PBR archivadas pero no usadas en la iteración acuarela, redistribuidas en texturas/
+(optimizadas a 512 px desde originales 1k JPG):
 
 - medieval_blocks_05, medieval_wall_01, clay_roof_tiles_02, medieval_wood y
   cobblestone_floor_001: Poly Haven, CC0 1.0 Universal
   (https://polyhaven.com/license). Procedencia y hashes en texturas/texturas.json.
 
-Las siluetas de catedral,
-castillo, murallas y Puente de Piedra se modelan proceduralmente a partir de la geometría
-de los datos citados.
+Las siluetas de catedral, castillo, murallas e iglesias se modelan proceduralmente a partir
+de la geometría de los datos citados. El Puente de Piedra queda fuera del recorte de la
+iteración acuarela.

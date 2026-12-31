@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Zamora medieval — ciudad real jugable</title>
+  <title>Zamora medieval — catedral en acuarela jugable</title>
   <link rel="icon" href="data:,">
   <style>
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0d1117; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #d8c9ad; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
     #juego { width: 100vw; height: 100vh; display: block; touch-action: none; cursor: crosshair; }
     #hud { position: fixed; inset: 0; pointer-events: none; color: #fff4df; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0,0,0,.55); }
     #objetivo { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: min(90vw, 900px); padding: 8px 14px; border-radius: 8px; background: rgba(20,14,8,.48); font-weight: 700; font-size: clamp(13px, 1.8vw, 18px); text-align: center; }
@@ -58,11 +58,11 @@
     <div id="panel">
       <div id="estadoGX">GX=1</div>
       <div id="estadoVuelo">VUELO OFF · pulsa F</div>
-      <div id="ayuda">Pulsa para mirar · WASD/flechas anda · Shift corre/boost · F vuelo · en vuelo: WASD sigue la mirada, Espacio sube, C o Ctrl baja · G alterna GX · táctil: izquierda anda, derecha mira</div>
+      <div id="ayuda">Clic para orbitar · WASD/flechas anda · Shift corre/boost · ratón orbita alrededor del personaje · F vuelo · en vuelo: WASD sigue la mirada, Espacio sube, C/Ctrl baja · G alterna GX · táctil: izquierda anda, derecha orbita</div>
     </div>
-    <div id="creditos">Huellas/plantas: DG del Catastro, transformadas · Calles, agua, murallas y lugares: © OpenStreetMap, ODbL 1.0 · Relieve MDT05 y comprobación PNOA: IGN, CC BY 4.0 scne.es · Texturas PBR: Poly Haven, CC0 · Three.js 0.170.0 MIT</div>
+    <div id="creditos">Huellas/plantas: DG del Catastro, transformadas · Calles, agua, murallas y lugares: © OpenStreetMap, ODbL 1.0 · Relieve MDT05 y comprobación PNOA: IGN, CC BY 4.0 scne.es · Texturas: acuarela procedural generada en canvas para esta obra · Three.js 0.170.0 MIT</div>
     <div id="cargando"></div>
   </div>
-  <script type="module" src="./js/main.js?v=62680b4"></script>
+  <script type="module" src="./js/main.js?v=acuarela5"></script>
 </body>
 </html>

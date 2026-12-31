@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SEMILLA, hash2i, clamp, lerp, polygonArea, pointInPolygon, centroid, bboxOf, distancePointSegment2 } from './util.js?v=62680b4';
+import { SEMILLA, hash2i, clamp, lerp, polygonArea, pointInPolygon, centroid, bboxOf, distancePointSegment2 } from './util.js?v=acuarela5';
 
 export const AGUA_Y = -26.9;
 
@@ -412,12 +412,12 @@ function createTerrain(scene, mats, terreno, mapa, records) {
       let col;
       const k = iz * terreno.w + ix;
       const field = hash2i(Math.floor((x + 900) / 85), Math.floor((z + 900) / 85), SEMILLA + 700);
-      if (y < -25.2) col = [0.28 + n * 0.5, 0.43 + n, 0.22 + n * 0.35];
-      else if (greenMask[k]) col = [0.25 + n * 0.4, 0.42 + n, 0.16 + n * 0.3];
-      else if (urbanNear(x, z)) col = [0.53 + n, 0.45 + n * 0.8, 0.31 + n * 0.55];
-      else if (field < 0.42) col = [0.49 + n, 0.40 + n * 0.8, 0.25 + n * 0.5];
-      else if (field < 0.68) col = [0.31 + n * 0.5, 0.48 + n, 0.19 + n * 0.3];
-      else col = [0.38 + n * 0.5, 0.50 + n, 0.22 + n * 0.3];
+      if (y < -25.2) col = [0.75 + n * 0.35, 0.9 + n * 0.35, 0.6 + n * 0.2];
+      else if (greenMask[k]) col = [0.78 + n * 0.3, 0.92 + n * 0.3, 0.61 + n * 0.18];
+      else if (urbanNear(x, z)) col = [1.02 + n * 0.18, 0.91 + n * 0.18, 0.69 + n * 0.14];
+      else if (field < 0.42) col = [1.0 + n * 0.2, 0.86 + n * 0.18, 0.62 + n * 0.14];
+      else if (field < 0.68) col = [0.78 + n * 0.25, 0.91 + n * 0.25, 0.58 + n * 0.14];
+      else col = [0.87 + n * 0.2, 0.92 + n * 0.22, 0.62 + n * 0.14];
       colors.push(col[0], col[1], col[2]);
     }
   }
@@ -436,7 +436,27 @@ function createTerrain(scene, mats, terreno, mapa, records) {
   const mesh = new THREE.Mesh(g, mat);
   mesh.receiveShadow = true;
   scene.add(mesh);
-  return { mesh, greenCount: green.length };
+
+  // Borde de diorama: el recorte geográfico termina en una lámina vertical cálida, no en vacío accidental.
+  const edgeBuilder = new GeometryBuilder();
+  const x0 = terreno.x0, z0 = terreno.z0;
+  const x1 = terreno.x0 + (terreno.w - 1) * terreno.q;
+  const z1 = terreno.z0 + (terreno.h - 1) * terreno.q;
+  const bottom = terreno.min - 5.5;
+  const edgeColor = [0.88, 0.78, 0.58];
+  for (let ix = 0; ix < terreno.w - 1; ix++) {
+    const xa = terreno.x0 + ix * terreno.q, xb = xa + terreno.q;
+    edgeBuilder.quad([xb, terreno.raw(ix + 1, 0) + 0.02, z0], [xa, terreno.raw(ix, 0) + 0.02, z0], [xa, bottom, z0], [xb, bottom, z0], edgeColor, 3.5);
+    edgeBuilder.quad([xa, terreno.raw(ix, terreno.h - 1) + 0.02, z1], [xb, terreno.raw(ix + 1, terreno.h - 1) + 0.02, z1], [xb, bottom, z1], [xa, bottom, z1], edgeColor, 3.5);
+  }
+  for (let iz = 0; iz < terreno.h - 1; iz++) {
+    const za = terreno.z0 + iz * terreno.q, zb = za + terreno.q;
+    edgeBuilder.quad([x0, terreno.raw(0, iz) + 0.02, za], [x0, terreno.raw(0, iz + 1) + 0.02, zb], [x0, bottom, zb], [x0, bottom, za], edgeColor, 3.5);
+    edgeBuilder.quad([x1, terreno.raw(terreno.w - 1, iz + 1) + 0.02, zb], [x1, terreno.raw(terreno.w - 1, iz) + 0.02, za], [x1, bottom, za], [x1, bottom, zb], edgeColor, 3.5);
+  }
+  const edgeMesh = edgeBuilder.mesh(mats.tierra, false, true);
+  scene.add(edgeMesh);
+  return { mesh, edgeMesh, greenCount: green.length };
 }
 
 function streetWidth(t) {
@@ -451,8 +471,6 @@ function createStreets(scene, mats, terreno, mapa) {
   const calzada = new GeometryBuilder();
   const bordes = new GeometryBuilder();
   let segments = 0;
-  const R = mapa.radio + 80;
-
   function strip(builder, a, b, width, lift, uv = 2.1) {
     const dx = b[0] - a[0], dz = b[1] - a[1];
     const len = Math.hypot(dx, dz);
@@ -499,7 +517,6 @@ function createStreets(scene, mats, terreno, mapa) {
     for (let i = 0; i < way.p.length - 1; i++) {
       const a = way.p[i], b = way.p[i + 1];
       const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
-      if (Math.abs(mx) > R || Math.abs(mz) > R) continue;
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (len < 0.2 || len > 180) continue;
       addStreetSegment(a, b, width);
@@ -788,7 +805,9 @@ function createVegetation(scene, mats, terreno, mapa, collision) {
       const h = hash2i(ix, iz, SEMILLA + 1200);
       const x = ix * step + (h - 0.5) * step * 0.62;
       const z = iz * step + (hash2i(ix, iz, SEMILLA + 1201) - 0.5) * step * 0.62;
-      if (Math.abs(x) > 735 || Math.abs(z) > 735 || !pointInPolygon(x, z, p)) continue;
+      const lim = mapa.limites;
+      if (lim && (x < lim.minX || x > lim.maxX || z < lim.minZ || z > lim.maxZ)) continue;
+      if (!pointInPolygon(x, z, p)) continue;
       if (collision.blocked(x, z, 0.55)) continue;
       candidates.push({ x, z, seed: ix * 8191 + iz * 131 });
     }
@@ -876,7 +895,8 @@ function createStreetLights(scene, mats, terreno, mapa, collision) {
         const side = (positions.length % 2 ? -1 : 1);
         const x = x0 + nx * side * (width / 2 - 0.34);
         const z = z0 + nz * side * (width / 2 - 0.34);
-        if (Math.abs(x) < 455 && Math.abs(z) < 455 && !collision.blocked(x, z, 0.28)) {
+        const lim = mapa.limites;
+        if ((!lim || (x >= lim.minX && x <= lim.maxX && z >= lim.minZ && z <= lim.maxZ)) && !collision.blocked(x, z, 0.28)) {
           positions.push({ x, z, seed: positions.length * 37 + i });
           collision.addCircle(x, z, 0.14);
         }
@@ -971,8 +991,76 @@ function buildCathedral(scene, mats, rec, collision) {
   addBox(builder, towerX, base + 15, towerZ, 10.5, 30, 10.5, 0, [0.98, 0.94, 0.86], 2.2);
   addBox(builder, towerX, base + 30.8, towerZ, 11.5, 1.5, 11.5, 0, [0.9, 0.86, 0.78], 2.2);
   for (const dx of [-4.2, 4.2]) for (const dz of [-4.2, 4.2]) addBox(builder, towerX + dx, base + 32.3, towerZ + dz, 1.3, 2.3, 1.3, 0, [0.9, 0.86, 0.78], 1.5);
+  // Ventanales románicos, marcos y contrafuertes sobre las fachadas reales de la huella catastral.
+  const centroCatedral = centroid(rec.p);
+  const ventanasCatedral = [];
+  const contrafuertes = [];
+  let ultimaVentanaC = null;
+  let ultimoContrafuerteC = null;
+  for (let i = 0; i < rec.p.length; i++) {
+    const a = rec.p[i], b = rec.p[(i + 1) % rec.p.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 2) continue;
+    const nrm = outwardNormal(a, b, centroCatedral);
+    const yawWall = -Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const slots = len >= 8 ? Math.max(1, Math.floor(len / 10.5)) : 1;
+    for (let k = 0; k < slots; k++) {
+      const t = (k + 0.5) / slots;
+      const x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t);
+      if (ultimaVentanaC && Math.hypot(x - ultimaVentanaC[0], z - ultimaVentanaC[1]) < 8.2) continue;
+      ventanasCatedral.push({ x: x + nrm[0] * 0.28, z: z + nrm[1] * 0.28, y: base + 4.1, yaw: Math.atan2(nrm[0], nrm[1]), seed: i * 31 + k });
+      ultimaVentanaC = [x, z];
+    }
+    const nb = len >= 8 ? Math.max(1, Math.floor(len / 16)) : 1;
+    for (let k = 0; k < nb; k++) {
+      const t = (k + 0.5) / nb;
+      const x = lerp(a[0], b[0], t) + nrm[0] * 0.58;
+      const z = lerp(a[1], b[1], t) + nrm[1] * 0.58;
+      if (ultimoContrafuerteC && Math.hypot(x - ultimoContrafuerteC[0], z - ultimoContrafuerteC[1]) < 12.5) continue;
+      contrafuertes.push({ x, z, yawWall, seed: i * 47 + k });
+      ultimoContrafuerteC = [x, z];
+    }
+  }
+  for (const bf of contrafuertes) {
+    const hb = 7.2 + hash2i(bf.seed, 4, SEMILLA) * 2.4;
+    addBox(builder, bf.x, base + hb / 2, bf.z, 1.25, hb, 1.05, bf.yawWall, [0.9, 0.86, 0.76], 1.5);
+    addBox(builder, bf.x, base + hb + 0.34, bf.z, 1.55, 0.68, 1.25, bf.yawWall, [0.82, 0.78, 0.68], 1.5);
+  }
+
   const mesh = builder.mesh(mats.silleria, true, true);
   scene.add(mesh);
+
+  const dummyC = new THREE.Object3D();
+  const marcoGeo = createArchGeometry(1.35, 3.45);
+  const huecoGeo = createArchGeometry(0.86, 2.88);
+  const marcos = new THREE.InstancedMesh(marcoGeo, mats.silleriaOscura, ventanasCatedral.length);
+  const huecos = new THREE.InstancedMesh(huecoGeo, mats.oscuro, ventanasCatedral.length);
+  for (let i = 0; i < ventanasCatedral.length; i++) {
+    const w = ventanasCatedral[i];
+    const nx = Math.sin(w.yaw), nz = Math.cos(w.yaw);
+    dummyC.position.set(w.x, w.y, w.z);
+    dummyC.rotation.set(0, w.yaw, 0);
+    dummyC.scale.set(1, 1, 1);
+    dummyC.updateMatrix();
+    marcos.setMatrixAt(i, dummyC.matrix);
+    dummyC.position.set(w.x + nx * 0.055, w.y + 0.25, w.z + nz * 0.055);
+    dummyC.updateMatrix();
+    huecos.setMatrixAt(i, dummyC.matrix);
+  }
+  marcos.receiveShadow = true;
+  huecos.receiveShadow = true;
+  scene.add(marcos, huecos);
+
+  // Puerta este, orientada a la plaza y al punto de aparición.
+  const puertaX = -352.42, puertaZ = 255.55;
+  const yawPuerta = Math.PI / 2;
+  const marcoPuerta = new THREE.Mesh(createArchGeometry(3.25, 5.55), mats.silleria);
+  marcoPuerta.position.set(puertaX + 0.24, base + 0.05, puertaZ);
+  marcoPuerta.rotation.y = yawPuerta;
+  const hojaPuerta = new THREE.Mesh(createArchGeometry(2.42, 4.86), mats.oscuro);
+  hojaPuerta.position.set(puertaX + 0.31, base + 0.18, puertaZ);
+  hojaPuerta.rotation.y = yawPuerta;
+  scene.add(marcoPuerta, hojaPuerta);
 
   const drumY = base + 16.3;
   const drum = new THREE.Mesh(new THREE.CylinderGeometry(8.4, 8.7, 6.4, 32, 1, false), mats.silleria);
@@ -1091,7 +1179,6 @@ function buildCityWalls(scene, mats, terrain, mapa, collision) {
     for (let i = 0; i < w.p.length - 1; i++) {
       const a = w.p[i], b = w.p[i + 1];
       const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
-      if (Math.abs(mx) > mapa.radio + 30 || Math.abs(mz) > mapa.radio + 30) continue;
       const key = [Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1])].sort().join(',');
       if (done.has(key)) continue;
       done.add(key);
@@ -1145,7 +1232,7 @@ function bridgeDeckY(z, z0, z1) {
 
 function buildBridge(scene, mats, mapa, collision, terrain) {
   const src = mapa.singulares.find((s) => s.n === 'Puente de Piedra' && s.p.length > 80);
-  if (!src) throw new Error('OSM no trae la geometría del Puente de Piedra');
+  if (!src) return { bridge: null, triangles: 0, arches: 0 };
   let pts = src.p.slice();
   if (Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.1) pts.pop();
   const bb = bboxOf(pts);
@@ -1281,6 +1368,7 @@ function buildBridge(scene, mats, mapa, collision, terrain) {
 
 function createWaterGeometry(mapa) {
   const river = mapa.agua.find((a) => a.n === 'Río Duero' && a.p.length > 100) || mapa.agua[0];
+  if (!river) return null;
   const pts = [];
   let first = 0, last = river.p.length - 1;
   for (let i = 0; i < river.p.length; i++) {
@@ -1375,11 +1463,11 @@ export function construirMundo(scene, mats, mapa, terreno) {
   };
 
   const sitios = {
-    puente_catedral: { x: 185, z: 430, yaw: 0.56, pitch: 0.08, label: 'Puente de Piedra, Duero y perfil de Zamora' },
-    catedral_cimborrio: { x: -330, z: 205, yaw: 2.33, pitch: 0.12, label: 'Plaza de la Catedral y cimborrio' },
-    castillo_murallas: { x: -450, z: 210, yaw: 0.98, pitch: 0.08, label: 'Castillo y muralla oeste' },
-    calle_casco: { x: 75, z: -34, yaw: 2.19, pitch: 0.02, label: 'Rúa de los Francos, en el casco histórico' },
-    vista_general: { x: 260, z: 430, yaw: 0.95, pitch: 0.1, label: 'Vista general desde la otra orilla' }
+    salida_catedral: { x: -348.75, z: 251.8, yaw: -0.44, pitch: 0.02, label: 'Salida de la catedral hacia la plaza' },
+    plaza_catedral: { x: -337.5, z: 220.5, yaw: 2.28, pitch: 0.08, label: 'Plaza de la Catedral y cimborrio' },
+    calle_troncoso: { x: -286.5, z: 271.2, yaw: -1.47, pitch: 0.01, label: 'Calle del Troncoso en acuarela' },
+    castillo_murallas: { x: -455.5, z: 211.5, yaw: 0.92, pitch: 0.06, label: 'Castillo y muralla oeste' },
+    vista_general: { x: -247.5, z: 405.5, yaw: -2.42, pitch: -0.04, label: 'Vista general del cuadrante catedral-castillo' }
   };
 
   return { collision, bridge: bridgeInfo.bridge, waterGeometry, stats, sitios, terrainInfo };

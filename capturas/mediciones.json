@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-31T00:06:20.423Z",
+  "fecha": "2026-12-31T11:10:01.402Z",
   "url": "http://127.0.0.1:8137/index.html",
   "viewport": {
     "width": 960,
@@ -13,376 +13,337 @@
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "gx": 1,
     "player": {
-      "x": 185,
-      "y": -19.95999984741211,
-      "z": 430,
-      "yaw": 0,
-      "pitch": 0.08,
+      "x": -348.75,
+      "y": 1.434600002169608,
+      "z": 251.8,
+      "yaw": -0.44,
+      "pitch": 0.02,
       "flying": false,
       "landing": false
+    },
+    "camera": {
+      "x": -350.75151511605895,
+      "y": 1.6406062687109424,
+      "z": 256.05148237891893,
+      "blocked": false
     },
     "resolution": {
       "width": 960,
       "height": 540
     },
     "stats": {
-      "casasDatos": 8151,
-      "casasRenderizadas": 8001,
-      "casasExcluidasSingulares": 93,
-      "modernasDatos": 5039,
-      "modernasRebajadas": 1824,
-      "callesDatos": 1533,
-      "callesSegmentos": 10432,
-      "murallasDatos": 1568,
-      "murallasMedievales": 11,
-      "murallaSegmentos": 540,
-      "aguaDatos": 11,
-      "singularesDatos": 47,
+      "casasDatos": 301,
+      "casasRenderizadas": 296,
+      "casasExcluidasSingulares": 3,
+      "modernasDatos": 125,
+      "modernasRebajadas": 4,
+      "callesDatos": 149,
+      "callesSegmentos": 765,
+      "murallasDatos": 135,
+      "murallasMedievales": 2,
+      "murallaSegmentos": 170,
+      "aguaDatos": 2,
+      "singularesDatos": 11,
       "iglesiasModeladas": [
         "Iglesia de San Isidoro",
-        "Iglesia de San Cipriano",
-        "Iglesia de San Esteban",
-        "Iglesia de Santa María de la Horta",
-        "Iglesia de Santiago el Burgo",
-        "Iglesia de San Vicente Mártir",
-        "Iglesia de Santo Tomé",
-        "Iglesia de San Pedro y San Ildefonso",
-        "Iglesia de Santa María Magdalena",
-        "Iglesia de Santa Lucía",
-        "Iglesia de San Antolín",
-        "Iglesia y Convento del Tránsito",
-        "Iglesia de San Claudio de Olivares",
-        "Iglesia de Santiago el Viejo",
-        "Iglesia de San Juan Bautista",
-        "Iglesia de San Lázaro",
-        "Iglesia del Espíritu Santo",
-        "Iglesia de Santa María la Nueva",
-        "Ermita de Nuestra Señora de los Remedios",
-        "Iglesia de San Leonardo",
-        "Iglesia de San Torcuato",
-        "Antigua Ermita de la Vega"
+        "Iglesia de San Claudio de Olivares"
       ],
-      "verticesTerreno": 90601,
-      "triTerreno": 180000,
-      "triCasas": 4101802,
-      "triCalles": 84557,
-      "triMurallas": 22428,
-      "triCatedral": 284,
+      "verticesTerreno": 4900,
+      "triTerreno": 9522,
+      "triCasas": 146160,
+      "triCalles": 6190,
+      "triMurallas": 6516,
+      "triCatedral": 692,
       "triCastillo": 1524,
-      "triIglesias": 1684,
-      "triPuente": 1672,
-      "ventanas": 58942,
-      "puertas": 4754,
-      "balcones": 4614,
-      "canecillos": 92658,
-      "arboles": 849,
-      "farolas": 600,
-      "triVegetacion": 77548,
-      "triFarolas": 25200,
-      "puntosAllanados": 23858,
+      "triIglesias": 224,
+      "triPuente": 0,
+      "ventanas": 1932,
+      "puertas": 194,
+      "balcones": 178,
+      "canecillos": 3506,
+      "arboles": 173,
+      "farolas": 87,
+      "triVegetacion": 15612,
+      "triFarolas": 3654,
+      "puntosAllanados": 1227,
       "cotaCentro": 648.2364416956042,
-      "desnivelMin": -28.239999771118164,
-      "desnivelMax": 10.100000381469727,
+      "desnivelMin": -28.1200008392334,
+      "desnivelMax": 2.759999990463257,
       "centro": [
         41.5015,
         -5.75
       ],
-      "radio": 750
+      "radio": 175
     },
-    "drawCalls": 169,
-    "triangles": 12163264
+    "zona": {
+      "nombre": "Catedral y alrededores",
+      "centro": [
+        -392.82,
+        265.36
+      ],
+      "mitad": 175,
+      "minX": -567.82,
+      "maxX": -217.82,
+      "minZ": 90.36,
+      "maxZ": 440.36,
+      "ladoM": 350
+    },
+    "drawCalls": 213,
+    "triangles": 556146
   },
   "finalInfo": {
     "ready": true,
     "errors": [],
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 SUPER (0x00002187) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-    "gx": 0,
+    "gx": 1,
     "player": {
-      "x": 260,
-      "y": -23.720000076293946,
-      "z": 430,
-      "yaw": 0.95,
-      "pitch": 0.1,
+      "x": -455.5,
+      "y": 3.3771999859809876,
+      "z": 211.5,
+      "yaw": 0.92,
+      "pitch": 0.06,
       "flying": false,
       "landing": false
+    },
+    "camera": {
+      "x": -452.23397601197246,
+      "y": 3.378098009334271,
+      "z": 213.98695215570038,
+      "blocked": false
     },
     "resolution": {
       "width": 960,
       "height": 540
     },
     "stats": {
-      "casasDatos": 8151,
-      "casasRenderizadas": 8001,
-      "casasExcluidasSingulares": 93,
-      "modernasDatos": 5039,
-      "modernasRebajadas": 1824,
-      "callesDatos": 1533,
-      "callesSegmentos": 10432,
-      "murallasDatos": 1568,
-      "murallasMedievales": 11,
-      "murallaSegmentos": 540,
-      "aguaDatos": 11,
-      "singularesDatos": 47,
+      "casasDatos": 301,
+      "casasRenderizadas": 296,
+      "casasExcluidasSingulares": 3,
+      "modernasDatos": 125,
+      "modernasRebajadas": 4,
+      "callesDatos": 149,
+      "callesSegmentos": 765,
+      "murallasDatos": 135,
+      "murallasMedievales": 2,
+      "murallaSegmentos": 170,
+      "aguaDatos": 2,
+      "singularesDatos": 11,
       "iglesiasModeladas": [
         "Iglesia de San Isidoro",
-        "Iglesia de San Cipriano",
-        "Iglesia de San Esteban",
-        "Iglesia de Santa María de la Horta",
-        "Iglesia de Santiago el Burgo",
-        "Iglesia de San Vicente Mártir",
-        "Iglesia de Santo Tomé",
-        "Iglesia de San Pedro y San Ildefonso",
-        "Iglesia de Santa María Magdalena",
-        "Iglesia de Santa Lucía",
-        "Iglesia de San Antolín",
-        "Iglesia y Convento del Tránsito",
-        "Iglesia de San Claudio de Olivares",
-        "Iglesia de Santiago el Viejo",
-        "Iglesia de San Juan Bautista",
-        "Iglesia de San Lázaro",
-        "Iglesia del Espíritu Santo",
-        "Iglesia de Santa María la Nueva",
-        "Ermita de Nuestra Señora de los Remedios",
-        "Iglesia de San Leonardo",
-        "Iglesia de San Torcuato",
-        "Antigua Ermita de la Vega"
+        "Iglesia de San Claudio de Olivares"
       ],
-      "verticesTerreno": 90601,
-      "triTerreno": 180000,
-      "triCasas": 4101802,
-      "triCalles": 84557,
-      "triMurallas": 22428,
-      "triCatedral": 284,
+      "verticesTerreno": 4900,
+      "triTerreno": 9522,
+      "triCasas": 146160,
+      "triCalles": 6190,
+      "triMurallas": 6516,
+      "triCatedral": 692,
       "triCastillo": 1524,
-      "triIglesias": 1684,
-      "triPuente": 1672,
-      "ventanas": 58942,
-      "puertas": 4754,
-      "balcones": 4614,
-      "canecillos": 92658,
-      "arboles": 849,
-      "farolas": 600,
-      "triVegetacion": 77548,
-      "triFarolas": 25200,
-      "puntosAllanados": 23858,
+      "triIglesias": 224,
+      "triPuente": 0,
+      "ventanas": 1932,
+      "puertas": 194,
+      "balcones": 178,
+      "canecillos": 3506,
+      "arboles": 173,
+      "farolas": 87,
+      "triVegetacion": 15612,
+      "triFarolas": 3654,
+      "puntosAllanados": 1227,
       "cotaCentro": 648.2364416956042,
-      "desnivelMin": -28.239999771118164,
-      "desnivelMax": 10.100000381469727,
+      "desnivelMin": -28.1200008392334,
+      "desnivelMax": 2.759999990463257,
       "centro": [
         41.5015,
         -5.75
       ],
-      "radio": 750
+      "radio": 175
     },
-    "drawCalls": 79,
-    "triangles": 4506467
+    "zona": {
+      "nombre": "Catedral y alrededores",
+      "centro": [
+        -392.82,
+        265.36
+      ],
+      "mitad": 175,
+      "minX": -567.82,
+      "maxX": -217.82,
+      "minZ": 90.36,
+      "maxZ": 440.36,
+      "ladoM": 350
+    },
+    "drawCalls": 219,
+    "triangles": 558154
   },
   "consoleMessages": [],
   "controles": {
-    "keyDisplacementMetersIn05s": 2.257,
+    "keyDisplacementMetersIn05s": 2.069,
     "beforeKey": {
-      "x": 185,
-      "y": -19.95999984741211,
-      "z": 430,
-      "yaw": 0,
-      "pitch": 0.08,
+      "x": -348.75,
+      "y": 1.434600002169608,
+      "z": 251.8,
+      "yaw": -0.44,
+      "pitch": 0.02,
       "flying": false,
       "landing": false
     },
     "afterKey": {
-      "x": 185,
-      "y": -20.457578021501718,
-      "z": 427.74265451185335,
-      "yaw": 0,
-      "pitch": 0.08,
+      "x": -347.8686525693148,
+      "y": 1.5452614352768075,
+      "z": 249.92790168747695,
+      "yaw": -0.44,
+      "pitch": 0.02,
       "flying": false,
       "landing": false
     },
-    "route": {
-      "success": true,
-      "result": [
-        {
-          "x": 154,
-          "z": 420,
-          "blocked": false
-        },
-        {
-          "x": 153.9,
-          "z": 401,
-          "blocked": false
-        },
-        {
-          "x": 148.4,
-          "z": 291,
-          "blocked": false
-        },
-        {
-          "x": 152.2,
-          "z": 188,
-          "blocked": false
-        },
-        {
-          "x": 152.2,
-          "z": 142,
-          "blocked": false
-        },
-        {
-          "x": 151.8,
-          "z": 132,
-          "blocked": false
-        },
-        {
-          "x": 151.6,
-          "z": 122,
-          "blocked": false
-        },
-        {
-          "x": 154.6,
-          "z": 112,
-          "blocked": false
-        },
-        {
-          "x": 171.5,
-          "z": 102,
-          "blocked": false
-        },
-        {
-          "x": 191.6,
-          "z": 93,
-          "blocked": false
-        }
-      ]
-    }
+    "rutas": [
+      {
+        "nombre": "Calle del Troncoso",
+        "tipo": "pedestrian",
+        "puntos": 30,
+        "success": true,
+        "bloqueados": []
+      },
+      {
+        "nombre": "Plaza de la Catedral",
+        "tipo": "living_street",
+        "puntos": 13,
+        "success": true,
+        "bloqueados": []
+      },
+      {
+        "nombre": "Calle de la Puerta del Obispo",
+        "tipo": "living_street",
+        "puntos": 38,
+        "success": true,
+        "bloqueados": []
+      }
+    ]
   },
   "resultados": [
     {
-      "site": "puente_catedral",
-      "label": "puente_catedral",
+      "site": "salida_catedral",
       "gx1": {
-        "avgMs": 11.32,
+        "avgMs": 5.47,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 227,
-        "triangles": 12174408,
+        "drawCalls": 213,
+        "triangles": 556146,
         "width": 960,
         "height": 540,
         "gx": 1
       },
       "gx0": {
-        "avgMs": 4.62,
+        "avgMs": 1.13,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 82,
-        "triangles": 4506611,
+        "drawCalls": 52,
+        "triangles": 193253,
         "width": 960,
         "height": 540,
         "gx": 0
       },
-      "captureGx1": "capturas/01_puente_catedral_gx1.png",
-      "captureGx0": "capturas/01_puente_catedral_gx0.png"
+      "captureGx1": "capturas/01_salida_catedral_gx1.png",
+      "captureGx0": "capturas/01_salida_catedral_gx0.png"
     },
     {
-      "site": "catedral_cimborrio",
-      "label": "catedral_cimborrio",
+      "site": "calle_troncoso",
       "gx1": {
-        "avgMs": 10.81,
-        "frames": 18,
-        "warmup": 6,
-        "drawCalls": 205,
-        "triangles": 12174456,
-        "width": 960,
-        "height": 540,
-        "gx": 1
-      },
-      "gx0": {
         "avgMs": 4.34,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 60,
-        "triangles": 4503651,
+        "drawCalls": 199,
+        "triangles": 551402,
+        "width": 960,
+        "height": 540,
+        "gx": 1
+      },
+      "gx0": {
+        "avgMs": 0.99,
+        "frames": 18,
+        "warmup": 6,
+        "drawCalls": 46,
+        "triangles": 190929,
         "width": 960,
         "height": 540,
         "gx": 0
       },
-      "captureGx1": "capturas/02_catedral_cimborrio_gx1.png",
+      "captureGx1": "capturas/02_calle_troncoso_acuarela_gx1.png",
+      "captureGx0": "capturas/02_calle_troncoso_acuarela_gx0.png"
+    },
+    {
+      "site": "vista_general",
+      "gx1": {
+        "avgMs": 4.23,
+        "frames": 18,
+        "warmup": 6,
+        "drawCalls": 241,
+        "triangles": 558810,
+        "width": 960,
+        "height": 540,
+        "gx": 1
+      },
+      "gx0": {
+        "avgMs": 2.69,
+        "frames": 18,
+        "warmup": 6,
+        "drawCalls": 81,
+        "triangles": 198609,
+        "width": 960,
+        "height": 540,
+        "gx": 0
+      },
+      "captureGx1": "capturas/03_vista_general_cuadrante_gx1.png",
+      "captureGx0": "capturas/03_vista_general_cuadrante_gx0.png"
+    },
+    {
+      "site": "plaza_catedral",
+      "gx1": {
+        "avgMs": 6.45,
+        "frames": 18,
+        "warmup": 6,
+        "drawCalls": 273,
+        "triangles": 569882,
+        "width": 960,
+        "height": 540,
+        "gx": 1
+      },
+      "gx0": {
+        "avgMs": 1.51,
+        "frames": 12,
+        "warmup": 5,
+        "drawCalls": 80,
+        "triangles": 198557,
+        "width": 960,
+        "height": 540,
+        "gx": 0
+      },
+      "captureGx1": "capturas/04_plaza_catedral_cimborrio_gx1.png",
       "captureGx0": null
     },
     {
       "site": "castillo_murallas",
-      "label": "castillo_murallas",
       "gx1": {
-        "avgMs": 11.07,
+        "avgMs": 4.15,
         "frames": 18,
         "warmup": 6,
-        "drawCalls": 161,
-        "triangles": 12166808,
+        "drawCalls": 219,
+        "triangles": 558154,
         "width": 960,
         "height": 540,
         "gx": 1
       },
       "gx0": {
-        "avgMs": 4.61,
-        "frames": 18,
-        "warmup": 6,
-        "drawCalls": 36,
-        "triangles": 4499747,
+        "avgMs": 1.54,
+        "frames": 12,
+        "warmup": 5,
+        "drawCalls": 51,
+        "triangles": 192613,
         "width": 960,
         "height": 540,
         "gx": 0
       },
-      "captureGx1": "capturas/03_castillo_murallas_gx1.png",
-      "captureGx0": null
-    },
-    {
-      "site": "calle_casco",
-      "label": "calle_casco",
-      "gx1": {
-        "avgMs": 11.47,
-        "frames": 18,
-        "warmup": 6,
-        "drawCalls": 205,
-        "triangles": 12169512,
-        "width": 960,
-        "height": 540,
-        "gx": 1
-      },
-      "gx0": {
-        "avgMs": 5.56,
-        "frames": 18,
-        "warmup": 6,
-        "drawCalls": 73,
-        "triangles": 4506179,
-        "width": 960,
-        "height": 540,
-        "gx": 0
-      },
-      "captureGx1": "capturas/04_calle_casco_gx1.png",
-      "captureGx0": "capturas/04_calle_casco_gx0.png"
-    },
-    {
-      "site": "vista_general",
-      "label": "vista_general",
-      "gx1": {
-        "avgMs": 11.05,
-        "frames": 18,
-        "warmup": 6,
-        "drawCalls": 221,
-        "triangles": 12174120,
-        "width": 960,
-        "height": 540,
-        "gx": 1
-      },
-      "gx0": {
-        "avgMs": 4.7,
-        "frames": 18,
-        "warmup": 6,
-        "drawCalls": 79,
-        "triangles": 4506467,
-        "width": 960,
-        "height": 540,
-        "gx": 0
-      },
-      "captureGx1": "capturas/05_vista_general_gx1.png",
+      "captureGx1": "capturas/05_castillo_murallas_gx1.png",
       "captureGx0": null
     }
   ]
